@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>評價回覆產生器｜好評負評都回得體面</title>
+<meta name="description" content="把客人評價貼進來，選好評或負評、選語氣，自動偵測等候、態度、價格、效果感受、環境、預約等主題，產生兩版可複製的體面回覆。全部在你的瀏覽器計算，不上傳任何資料。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="評價來了，怎麼回才體面？">
+<meta property="og:description" content="美業評價回覆產生器。免費、本機產生、不上傳資料。">
+<meta property="og:url" content="https://hourlight-skills.github.io/beauty-ai-skills/tools/review-reply-maker.html">
+<meta property="og:locale" content="zh_TW">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root{--bg:#F0EEE9;--rose:#6B3946;--teal:#007B7F;--orange:#E88A2C;--ink:#3D3835;--pink:#FFCCCC;--card:#fff;--line:#e3ddd4;--warn:#B25E09}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;font-size:18px;line-height:1.6}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px 64px}
+header{padding:28px 4px 8px}
+.eyebrow{color:var(--teal);font-weight:700;letter-spacing:.08em;font-size:15px}
+h1{color:var(--rose);font-size:clamp(32px,8vw,48px);line-height:1.2;margin:8px 0}
+.sub{font-size:19px;margin:0 0 6px}
+.note{font-size:15px;color:#6f675f}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;margin:18px 0;box-shadow:0 6px 24px rgba(107,57,70,.06)}
+h2{color:var(--rose);font-size:26px;margin:0 0 14px}
+label{display:block;font-weight:700;margin:14px 0 6px}
+textarea,input[type=text]{width:100%;font:inherit;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+textarea{min-height:150px;resize:vertical}
+textarea.out{min-height:170px;background:var(--bg)}
+button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:14px 22px;cursor:pointer;min-height:52px}
+.btn-main{background:var(--teal);color:#fff;width:100%;font-size:20px;margin-top:16px}
+.btn-ghost{background:#fff;color:var(--rose);border:1.5px solid var(--rose)}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.btn-row button{flex:1;min-width:150px}
+.seg{display:flex;gap:10px;flex-wrap:wrap}
+.seg button{flex:1;min-width:100px;background:#fff;color:var(--rose);border:1.5px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--rose);color:#fff;border-color:var(--rose)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.chip{display:inline-block;font-size:15px;font-weight:700;border-radius:999px;padding:4px 14px;background:var(--bg);color:#6f675f;border:1px solid var(--line)}
+.chip.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+.warn{margin-top:14px;background:#fdf6ec;border-left:6px solid var(--orange);border-radius:10px;padding:14px 16px;font-size:17px}
+canvas{width:100%;height:auto;border-radius:16px;border:1px solid var(--line);display:block}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(80px);background:var(--rose);color:#fff;padding:12px 22px;border-radius:999px;font-weight:700;transition:transform .25s;z-index:9;max-width:92vw;text-align:center}
+.toast.show{transform:translateX(-50%) translateY(0)}
+footer{font-size:15px;color:#6f675f;padding:8px 4px}
+footer a{color:var(--teal)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="eyebrow">美業小店免費工具</div>
+  <h1>評價來了<br>怎麼回才體面？</h1>
+  <p class="sub">評價回覆產生器</p>
+  <p class="note">全部在你的手機或電腦裡產生，不上傳、不登入、不收集客人資料。貼上評價之前，請先把客人姓名、電話換掉，例如換成「一位客人」。下方範例是虛構的，店名與內容都不是真的。</p>
+</header>
+
+<section class="card" aria-label="貼上評價">
+  <h2>① 貼上評價，選好評或負評</h2>
+  <label for="reviewIn">客人評價原文（先換掉姓名與電話再貼）</label>
+  <textarea id="reviewIn" maxlength="5000" placeholder="把評價貼在這裡。記得先把客人姓名、電話換掉。"></textarea>
+  <div class="warn" id="piiWarn" hidden>提醒：這段文字裡看起來有電話或信箱。請先換掉再產生回覆，也不要把客人的聯絡方式留在公開回覆裡。</div>
+
+  <label>這則評價是</label>
+  <div class="seg" id="sentSeg" role="group" aria-label="好評或負評">
+    <button type="button" data-v="good" aria-pressed="true">好評</button>
+    <button type="button" data-v="bad" aria-pressed="false">負評</button>
+  </div>
+
+  <label>回覆語氣</label>
+  <div class="seg" id="toneSeg" role="group" aria-label="回覆語氣">
+    <button type="button" data-v="warm" aria-pressed="true">溫暖</button>
+    <button type="button" data-v="pro" aria-pressed="false">專業</button>
+    <button type="button" data-v="short" aria-pressed="false">簡潔</button>
+  </div>
+
+  <label for="shopIn">店名或署名（選填，會放在回覆最後）</label>
+  <input type="text" id="shopIn" maxlength="40" placeholder="例如：小花美甲工作室">
+
+  <label for="factIn">已查證的事實（選填，負評時很好用）</label>
+  <input type="text" id="factIn" maxlength="200" placeholder="例如：當日預約是下午兩點，前一位客人延後二十分鐘">
+  <p class="note">只寫你查過、確定屬實的事。還沒查清楚就先留空，回覆裡會留位置提醒你查證後再補，發布前請店家自己確認。</p>
+
+  <label>偵測到的評價主題</label>
+  <div class="chips" id="topicChips"></div>
+
+  <button class="btn-main" id="makeBtn" type="button">產生兩版回覆</button>
+  <div class="btn-row">
+    <button class="btn-ghost" id="sampleGoodBtn" type="button">載入虛構好評範例</button>
+    <button class="btn-ghost" id="sampleBadBtn" type="button">載入虛構負評範例</button>
+    <button class="btn-ghost" id="clearBtn" type="button">清空</button>
+  </div>
+</section>
+
+<section class="card" aria-label="回覆草稿">
+  <h2>② 兩版回覆，挑一版改成你的話</h2>
+  <p class="note" id="principleNote">好評回覆原則：謝謝要具體，回應客人提到的事，不誇大、不要求客人再幫你宣傳。</p>
+
+  <label for="outA">版本一（完整版，可直接修改）</label>
+  <textarea class="out" id="outA" placeholder="按「產生兩版回覆」後，這裡會出現第一版。"></textarea>
+  <div class="btn-row">
+    <button class="btn-ghost" id="copyABtn" type="button">複製版本一</button>
+  </div>
+
+  <label for="outB">版本二（換個說法，可直接修改）</label>
+  <textarea class="out" id="outB" placeholder="按「產生兩版回覆」後，這裡會出現第二版。"></textarea>
+  <div class="btn-row">
+    <button class="btn-ghost" id="copyBBtn" type="button">複製版本二</button>
+  </div>
+  <p class="note">提醒：這是回覆草稿，不是自動回覆。發布前請店家確認內容屬實、語氣像自己說的話；負評裡的事實還沒查證前，先不要把猜測寫成結論。</p>
+</section>
+
+<section class="card" aria-label="分享圖卡">
+  <h2>③ 做一張圖，提醒同行先接住感受</h2>
+  <p class="note">圖卡只放回覆原則，不放評價原文，也不會出現客人資料。</p>
+  <canvas id="shareCard" width="1080" height="1080" aria-label="分享圖卡預覽"></canvas>
+  <div class="btn-row">
+    <button class="btn-ghost" id="dlBtn" type="button">下載圖卡</button>
+    <button class="btn-ghost" id="copyShareBtn" type="button">複製分享文字</button>
+    <button class="btn-ghost" id="shareBtn" type="button">分享這個工具</button>
+  </div>
+</section>
+
+<footer>
+  <p>免費開源小工具，由馥靈之鑰 Hour Light 整理分享。更多美業小工具：<a href="https://hourlight-skills.github.io/beauty-ai-skills/tools/">hourlight-skills.github.io/beauty-ai-skills/tools</a></p>
+  <p>回覆原則：好評謝得具體；負評先感謝回饋、承認感受、說明可查證的事實，不假道歉、不卸責、不爭辯，再邀請私訊把事情處理好。</p>
+  <p>馥靈之鑰 Hour Light：<a href="https://hourlightkey.com">hourlightkey.com</a></p>
+</footer>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+
+const TOPICS = [
+  {id:"wait", label:"等候", keys:["等很久","等了","等待","候位","遲到","延後","拖到","排隊","準時","等候"],
+   good:"您提到不用久等、流程順順的，我們聽了很開心，準時開始一直是我們想守住的事",
+   bad:"您等候時的不舒服感受，我們收到了，時間被耽誤的感覺確實不好受"},
+  {id:"attitude", label:"態度", keys:["態度","親切","細心","耐心","服務好","服務差","冷淡","不耐煩","禮貌","貼心","溝通"],
+   good:"您感受到我們的用心與溝通方式，這正是我們最在意的部分",
+   bad:"您在溝通與態度上的感受，我們聽見了，被冷落的感覺確實讓人難受"},
+  {id:"price", label:"價格", keys:["價格","價錢","收費","貴","便宜","cp值","CP值","划算","加價","推銷","預算","費用"],
+   good:"您覺得價格與內容相符，對我們來說是很重要的肯定，我們會繼續把收費說清楚",
+   bad:"您對價格與收費說明的疑問，我們收到了，花錢之前沒被說清楚，感受一定不好"},
+  {id:"effect", label:"效果感受", keys:["效果","做完","舒服","放鬆","持久","維持","好看","滿意","不滿意","失望","感受","輕盈","光澤"],
+   good:"您做完之後的感受與滿意，是我們繼續把細節做好最大的動力",
+   bad:"您做完之後的感受不如預期，這份失望我們聽見了，也很在意"},
+  {id:"env", label:"環境", keys:["環境","乾淨","衛生","空間","氛圍","音樂","味道","香","整潔","舒適","吵"],
+   good:"您喜歡店裡的環境與氛圍，我們很開心，這份舒服是我們每天用心維持的",
+   bad:"您對環境的感受，我們收到了，來放鬆卻覺得不舒服，確實掃興"},
+  {id:"booking", label:"預約", keys:["預約","改期","取消","訂位","約不到","回覆慢","訊息","電話","方便","好約"],
+   good:"您覺得預約方便、回覆順暢，我們很開心，會繼續把預約流程顧好",
+   bad:"您在預約與聯繫上的不順，我們聽見了，想約卻一直卡住的感覺確實煩人"}
+];
+
+const SAMPLE_GOOD = "【虛構範例】第一次來做保養，預約很方便，到了不用等很久。老師態度親切，會先溝通再開始，環境乾淨舒服，做完感覺輕盈，價格也說得很清楚，下次還會再來。";
+const SAMPLE_BAD = "【虛構範例】預約下午兩點，結果等了四十分鐘才開始，過程中一直被推銷加價，態度也有點不耐煩，做完感覺跟預期的不一樣，有點失望。";
+
+let sentiment = "good";
+let tone = "warm";
+
+function detectTopics(text){
+  return TOPICS.filter(t => t.keys.some(k => text.indexOf(k) !== -1));
+}
+function renderChips(found){
+  const box = $("topicChips");
+  box.textContent = "";
+  TOPICS.forEach(t => {
+    const s = document.createElement("span");
+    const on = found.some(f => f.id === t.id);
+    s.className = "chip" + (on ? " on" : "");
+    s.textContent = t.label + (on ? " ✓" : "");
+    box.appendChild(s);
+  });
+}
+function checkPii(){
+  const text = $("reviewIn").value;
+  const hasPhone = /09\d{2}[- ]?\d{3}[- ]?\d{3}/.test(text) || /\d{2,4}[- ]\d{6,8}/.test(text);
+  const hasMail = /[\w.+-]+@[\w-]+\.[\w.]+/.test(text);
+  $("piiWarn").hidden = !(hasPhone || hasMail);
+  renderChips(detectTopics(text));
+}
+
+function joinTopics(found, kind, max){
+  const parts = found.slice(0, max).map(t => t[kind]);
+  return parts.join("；");
+}
+
+function makeGood(found, shop){
+  const echo = found.length ? joinTopics(found, "good", 2) + "。" : "您願意把這次的感受寫下來，對我們來說很珍貴。";
+  const echoShort = found.length ? joinTopics(found, "good", 1) + "。" : "您願意寫下這次的感受，對我們很珍貴。";
+  const sign = shop ? "\n—— " + shop : "";
+  if(tone === "warm"){
+    return [
+      "謝謝您願意花時間寫下這段話，我們看完心裡暖暖的。\n" + echo + "\n下次想放鬆、想整理自己，歡迎再回來坐坐，我們會一樣用心接待您。" + sign,
+      "收到您的好評了，謝謝您。\n" + echoShort + "\n能讓您帶著好心情離開，就是我們最想做到的事。期待下次再見。" + sign
+    ];
+  }
+  if(tone === "pro"){
+    return [
+      "感謝您的評價與肯定。\n" + echo + "\n我們會持續維持服務品質與收費透明，歡迎您再次預約。" + sign,
+      "謝謝您的回饋。\n" + echoShort + "\n您的肯定我們會轉達給團隊，作為繼續進步的依據。" + sign
+    ];
+  }
+  return [
+    "謝謝您的好評。\n" + echoShort + "\n歡迎下次再來。" + sign,
+    "感謝您的肯定，我們會繼續努力。\n期待下次為您服務。" + sign
+  ];
+}
+
+function makeBad(found, shop, fact){
+  const ack = found.length ? joinTopics(found, "bad", 2) + "。" : "您這次的感受不如預期，這份不舒服我們聽見了，也很在意。";
+  const ackShort = found.length ? joinTopics(found, "bad", 1) + "。" : "您這次的感受不如預期，我們聽見了。";
+  const factLine = fact
+    ? "我們查了當天的紀錄：" + fact + "。這是目前能確認的事實，其餘細節我們想再跟您核對清楚。"
+    : "我們想先把當天的狀況查清楚：【發布前請填入查證後的事實，例如預約時段、實際開始時間、收費說明】。在查證之前，我們不先下結論。";
+  const factShort = fact
+    ? "我們查了紀錄：" + fact + "。"
+    : "我們會先查證當天狀況，確認後再向您說明，不先下結論。";
+  const invite = "方便的話，請私訊我們您的預約日期與時段就好，不用在公開留言留下電話。我們想把這次的狀況了解完整，看看能怎麼補救與調整。";
+  const inviteShort = "請私訊我們預約日期與時段（不用留電話），我們想把狀況了解完整，再跟您說明後續處理。";
+  const sign = shop ? "\n—— " + shop : "";
+  if(tone === "warm"){
+    return [
+      "謝謝您願意把這次的經驗寫出來，讓我們有機會知道。\n" + ack + "\n" + factLine + "\n" + invite + sign,
+      "先謝謝您的回饋，寫下來需要花時間，我們很珍惜。\n" + ackShort + "\n" + factShort + "\n" + inviteShort + sign
+    ];
+  }
+  if(tone === "pro"){
+    return [
+      "感謝您的回饋，我們已收到並重視這次的經驗。\n" + ack + "\n" + factLine + "\n" + invite + sign,
+      "謝謝您指出這次的問題。\n" + ackShort + "\n" + factShort + "\n" + inviteShort + sign
+    ];
+  }
+  return [
+    "謝謝您的回饋。\n" + ackShort + "\n" + factShort + "\n" + inviteShort + sign,
+    "您的感受我們收到了，謝謝您告訴我們。\n" + factShort + "\n" + inviteShort + sign
+  ];
+}
+
+function generate(){
+  const text = $("reviewIn").value.trim();
+  const shop = $("shopIn").value.trim();
+  const fact = $("factIn").value.trim().replace(/[。．.]$/, "");
+  const found = detectTopics(text);
+  renderChips(found);
+  const pair = sentiment === "good" ? makeGood(found, shop) : makeBad(found, shop, fact);
+  $("outA").value = pair[0];
+  $("outB").value = pair[1];
+  $("principleNote").textContent = sentiment === "good"
+    ? "好評回覆原則：謝謝要具體，回應客人提到的事，不誇大、不要求客人再幫你宣傳。"
+    : "負評回覆原則：先感謝回饋、承認感受、說明可查證的事實，不假道歉、不卸責、不爭辯，再邀請私訊。";
+  return found;
+}
+
+function drawCard(){
+  const c = $("shareCard"), x = c.getContext("2d");
+  x.fillStyle = "#F0EEE9"; x.fillRect(0,0,1080,1080);
+  x.fillStyle = "#6B3946"; x.fillRect(0,0,1080,18);
+  x.textAlign = "center";
+  x.fillStyle = "#007B7F"; x.font = "700 44px 'Noto Sans TC',sans-serif";
+  x.fillText("美業小店免費工具", 540, 140);
+  x.fillStyle = "#3D3835"; x.font = "700 66px 'Noto Sans TC',sans-serif";
+  x.fillText("評價回覆", 540, 255);
+  x.fillText("先接住感受再說", 540, 345);
+  x.fillStyle = "#6B3946"; x.font = "700 52px 'Noto Sans TC',sans-serif";
+  const lines = ["好評：謝得具體", "負評：先感謝回饋", "承認感受，不爭辯", "查證事實再說明", "邀請私訊處理"];
+  lines.forEach((s, i) => x.fillText(s, 540, 480 + i * 82));
+  x.fillStyle = "#E88A2C"; x.beginPath(); x.arc(540, 920, 14, 0, Math.PI*2); x.fill();
+  x.fillStyle = "#007B7F"; x.font = "700 42px 'Noto Sans TC',sans-serif";
+  x.fillText("你也可以先產生草稿再改", 540, 985);
+  x.fillStyle = "#6f675f"; x.font = "400 32px 'Noto Sans TC',sans-serif";
+  x.fillText("hourlight-skills.github.io/beauty-ai-skills/tools", 540, 1035);
+}
+
+function toast(msg){
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2200);
+}
+async function copyText(text, okMsg){
+  if(!text){ toast("還沒有可以複製的內容，先產生回覆"); return; }
+  try{ await navigator.clipboard.writeText(text); toast(okMsg); }
+  catch(e){
+    const ta = document.createElement("textarea");
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); toast(okMsg); }
+    catch(_){ toast("複製失敗，請長按文字自己複製"); }
+    ta.remove();
+  }
+}
+function segWire(id, set){
+  $(id).querySelectorAll("button").forEach(b => {
+    b.addEventListener("click", () => {
+      $(id).querySelectorAll("button").forEach(o => o.setAttribute("aria-pressed", o === b ? "true" : "false"));
+      set(b.dataset.v);
+    });
+  });
+}
+segWire("sentSeg", v => { sentiment = v; });
+segWire("toneSeg", v => { tone = v; });
+
+$("reviewIn").addEventListener("input", checkPii);
+$("makeBtn").addEventListener("click", () => {
+  if($("reviewIn").value.trim() === ""){ toast("先貼上評價，或載入虛構範例"); return; }
+  const found = generate();
+  toast(found.length ? "已產生兩版回覆，偵測到主題：" + found.map(t => t.label).join("、") : "已產生兩版回覆，未偵測到明確主題");
+});
+$("sampleGoodBtn").addEventListener("click", () => {
+  $("reviewIn").value = SAMPLE_GOOD;
+  $("shopIn").value = "小花美甲工作室（虛構）";
+  $("factIn").value = "";
+  document.querySelector('#sentSeg button[data-v="good"]').click();
+  checkPii(); generate();
+  toast("已載入虛構好評範例");
+});
+$("sampleBadBtn").addEventListener("click", () => {
+  $("reviewIn").value = SAMPLE_BAD;
+  $("shopIn").value = "小花美甲工作室（虛構）";
+  $("factIn").value = "當日預約為下午兩點，前一位客人延後二十分鐘，實際開始時間為兩點四十分";
+  document.querySelector('#sentSeg button[data-v="bad"]').click();
+  checkPii(); generate();
+  toast("已載入虛構負評範例");
+});
+$("clearBtn").addEventListener("click", () => {
+  $("reviewIn").value = ""; $("shopIn").value = ""; $("factIn").value = "";
+  $("outA").value = ""; $("outB").value = "";
+  checkPii();
+});
+$("copyABtn").addEventListener("click", () => copyText($("outA").value, "版本一已複製，發布前記得確認事實"));
+$("copyBBtn").addEventListener("click", () => copyText($("outB").value, "版本二已複製，發布前記得確認事實"));
+$("copyShareBtn").addEventListener("click", () => {
+  copyText("評價回覆先接住感受：好評謝得具體，負評先感謝回饋、承認感受、查證事實再說明，邀請私訊處理。\n免費產生兩版草稿（本機產生、不上傳）：https://hourlight-skills.github.io/beauty-ai-skills/tools/review-reply-maker.html",
+    "分享文字已複製");
+});
+$("dlBtn").addEventListener("click", () => {
+  const a = document.createElement("a");
+  a.download = "review-reply-maker.png";
+  a.href = $("shareCard").toDataURL("image/png");
+  a.click(); toast("圖卡已下載");
+});
+$("shareBtn").addEventListener("click", async () => {
+  const url = "https://hourlight-skills.github.io/beauty-ai-skills/tools/review-reply-maker.html";
+  if(navigator.share){
+    try{ await navigator.share({title:"評價回覆產生器", text:"好評負評都回得體面，先接住感受再說", url}); }
+    catch(e){ /* user cancelled */ }
+  } else copyText(url, "工具連結已複製");
+});
+
+renderChips([]);
+drawCard();
+</script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 # 美業 AI 技能包｜beauty-ai-skills
 
-## ▶ 不用裝，手機點開就能用（24 個免費小工具）
+## ▶ 不用裝，手機點開就能用（28 個免費小工具）
 
 **全部小工具：https://hourlight-skills.github.io/beauty-ai-skills/tools/**
 
@@ -10,10 +10,14 @@
 - [一鍵指令產生器](https://hourlight-skills.github.io/beauty-ai-skills/tools/one-click.html) — 完全不懂 AI 也能用，選卡、填幾格、複製貼上就好
 - [美業廣告紅線掃描器](https://hourlight-skills.github.io/beauty-ai-skills/tools/ad-redline-scanner.html) — 貼上文案掃醫療功效、誇大保證與價格風險字眼，附改寫草稿
 - [廣告字眼檢查器](https://hourlight-skills.github.io/beauty-ai-skills/tools/ad-wording-check.html) — 貼文發出前，先看哪些字眼要再確認
+- [空檔救援文案產生器](https://hourlight-skills.github.io/beauty-ai-skills/tools/slot-rescue-copy.html) — 臨時空檔選時段項目語氣，產生可貼限動的招客人文案
+- [回購提醒時機表](https://hourlight-skills.github.io/beauty-ai-skills/tools/repurchase-reminder.html) — 選項目給提醒週期與提醒文，不過密
+- [評價回覆產生器](https://hourlight-skills.github.io/beauty-ai-skills/tools/review-reply-maker.html) — 貼評價選語氣，好評負評都回得體面
+- [2027 流年試算分享卡](https://hourlight-skills.github.io/beauty-ai-skills/tools/year-2027-share-card.html) — 填生日算生命靈數與 2027 流年數，產生分享圖卡
 - [打平線計算機](https://hourlight-skills.github.io/beauty-ai-skills/tools/breakeven.html) — 每個月至少要幾位客人，店才打得平
 
 給**美容、芳療、美髮、美甲、美睫、紋繡**工作室用的 AI 技能與小工具，繁體中文、照台灣的法規與平台寫。
-38 個技能裝進 Claude / Codex / Muse 之後，跟它說「幫我寫這週的 IG」「這則客人訊息怎麼回」「幫我算打平線」，它就照寫好的步驟、格式和紅線做事，不用每次從頭教。
+42 個技能裝進 Claude / Codex / Muse 之後，跟它說「幫我寫這週的 IG」「這則客人訊息怎麼回」「幫我算打平線」，它就照寫好的步驟、格式和紅線做事，不用每次從頭教。
 
 ## 用 Muse 的人，一句話安裝
 
@@ -75,7 +79,7 @@
 
 ---
 
-## 一鍵網頁與二十三個小工具（不用裝、不用登入）
+## 一鍵網頁與二十八個小工具（不用裝、不用登入）
 
 **直接點開就能用（手機、電腦都可以）：**
 - 全部小工具：https://hourlight-skills.github.io/beauty-ai-skills/tools/
@@ -87,6 +91,10 @@
 | 工具 | 做什麼 |
 |---|---|
 | `tools/no-show-loss.html` **爽約損失計算機＋訂金政策產生器** | 算一年未到場損失與空等時數，產生可複製的訂金政策文案，結果可下載分享圖卡 |
+| `tools/slot-rescue-copy.html` **空檔救援文案產生器** | 選時段、項目、語氣與優惠方式，產生 3 版可貼限動的招客人文案與分享圖卡 |
+| `tools/repurchase-reminder.html` **回購提醒時機表** | 選項目給提醒週期表與提醒文範例，填上次服務日算下次提醒日 |
+| `tools/review-reply-maker.html` **評價回覆產生器** | 貼評價選好評負評與語氣，產生體面回覆，不假道歉不卸責 |
+| `tools/year-2027-share-card.html` **2027 流年試算分享卡** | 簡化版生命靈數與 2027 流年數，產生不顯示完整生日的分享圖卡，完整版導向官網 |
 | `tools/one-click.html` **一鍵指令產生器** | **完全不懂 AI 也能用**：選一張卡、填幾格、按一下，完整指令就複製好，打開 ChatGPT／Claude／Gemini 貼上就好 |
 | `tools/sticker-packer.html` LINE 貼圖打包器 | 拖進去背好的貼圖，自動裁透明邊、調成 LINE 規格、做主圖和標籤圖、打包 ZIP |
 | `tools/ad-wording-check.html` 廣告字眼檢查器 | 貼上文案，標出需要再確認的用詞，給改寫方向 |
@@ -149,6 +157,10 @@
 - 用 AI 助手改這個專案：它會先讀 [AGENTS.md](AGENTS.md)
 
 ---
+
+## 路線圖
+
+接下來想做的免費小工具清單：[ROADMAP.md](ROADMAP.md)
 
 ## 授權
 

@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>回購提醒時機表｜美業客人什麼時候提醒剛剛好</title>
+<meta name="description" content="選美甲、美睫、做臉、芳療按摩、美髮染燙或紋繡補色，算出服務後第幾天提醒、提醒理由與次數上限，附三版可複製的提醒文。全部在你的瀏覽器計算，不上傳、不收集客人資料。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="客人做完之後，第幾天提醒剛剛好？">
+<meta property="og:description" content="回購提醒時機表。免費、本機計算、不上傳資料。提醒不過密，沒回就停。">
+<meta property="og:url" content="https://hourlight-skills.github.io/beauty-ai-skills/tools/repurchase-reminder.html">
+<meta property="og:locale" content="zh_TW">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root{--bg:#F0EEE9;--rose:#6B3946;--teal:#007B7F;--orange:#E88A2C;--ink:#3D3835;--pink:#FFCCCC;--card:#fff;--line:#e3ddd4}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;font-size:18px;line-height:1.6}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px 64px}
+header{padding:28px 4px 8px}
+.eyebrow{color:var(--teal);font-weight:700;letter-spacing:.08em;font-size:15px}
+h1{color:var(--rose);font-size:clamp(32px,8vw,48px);line-height:1.2;margin:8px 0}
+.sub{font-size:19px;margin:0 0 6px}
+.note{font-size:15px;color:#6f675f}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;margin:18px 0;box-shadow:0 6px 24px rgba(107,57,70,.06)}
+h2{color:var(--rose);font-size:26px;margin:0 0 14px}
+label{display:block;font-weight:700;margin:14px 0 6px}
+select,input{width:100%;font:inherit;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);min-height:52px}
+textarea{width:100%;font:inherit;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);min-height:130px;resize:vertical}
+button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:14px 22px;cursor:pointer;min-height:52px}
+.btn-main{background:var(--teal);color:#fff;width:100%;font-size:20px;margin-top:16px}
+.btn-ghost{background:#fff;color:var(--rose);border:1.5px solid var(--rose)}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.btn-row button{flex:1;min-width:150px}
+.big{text-align:center;padding:8px 0 2px}
+.big .cap{font-size:17px;color:#6f675f}
+.big .num{font-size:clamp(34px,9vw,54px);font-weight:900;line-height:1.2;color:var(--rose)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+.stat{background:var(--bg);border-radius:14px;padding:14px 8px;text-align:center}
+.stat b{display:block;font-size:24px;color:var(--rose)}
+.stat span{font-size:14px;color:#6f675f}
+.verdict{margin-top:16px;background:#fdf3f3;border-left:6px solid var(--orange);border-radius:10px;padding:14px 16px;font-size:18px}
+.row{border:1px solid var(--line);border-left:6px solid var(--teal);border-radius:12px;padding:14px 16px;margin:12px 0}
+.row.stop{border-left-color:var(--orange)}
+.row .when{font-size:21px;font-weight:900;color:var(--rose)}
+.tag{display:inline-block;font-size:14px;font-weight:700;border-radius:999px;padding:2px 12px;margin-left:8px;vertical-align:2px;background:var(--bg);color:var(--rose)}
+.row p{margin:6px 0}
+.hidden{display:none}
+canvas{width:100%;height:auto;border-radius:16px;border:1px solid var(--line);display:block}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(80px);background:var(--rose);color:#fff;padding:12px 22px;border-radius:999px;font-weight:700;transition:transform .25s;z-index:9;max-width:92vw;text-align:center}
+.toast.show{transform:translateX(-50%) translateY(0)}
+footer{font-size:15px;color:#6f675f;padding:8px 4px}
+footer a{color:var(--teal)}
+@media(max-width:560px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="eyebrow">美業小店免費工具</div>
+  <h1>客人做完之後<br>第幾天提醒剛剛好？</h1>
+  <p class="sub">回購提醒時機表</p>
+  <p class="note">全部在你的手機或電腦裡計算，不上傳、不登入、不收集客人資料。日期只在本機換算，重新整理頁面就消失。下方範例是虛構的，店名與情境都不是真的。</p>
+</header>
+
+<section class="card" aria-label="選擇項目">
+  <h2>① 選項目，填日期</h2>
+  <label for="service">美業項目</label>
+  <select id="service">
+    <option value="nail">美甲（卸甲／續做）</option>
+    <option value="lash">美睫（補接）</option>
+    <option value="facial">做臉（保養課程）</option>
+    <option value="aroma">芳療按摩</option>
+    <option value="hair">美髮染燙</option>
+    <option value="tattoo">紋繡補色</option>
+    <option value="custom">自填週期天數</option>
+  </select>
+  <div id="customWrap" class="hidden">
+    <label for="customDays">你店裡的常見回訪週期（天）</label>
+    <input id="customDays" type="number" min="5" max="365" step="1" value="28" inputmode="numeric">
+    <p class="note">填客人通常隔多久回來一次，例如 28。工具會用這個天數推提醒點。</p>
+  </div>
+  <label for="lastDate">上次服務日期（可不填）</label>
+  <input id="lastDate" type="date">
+  <p class="note">填了就幫你算出每一則提醒的實際日期。不填也沒關係，先看第幾天提醒。</p>
+  <label for="shopName">店名（可不填，只用在提醒文範例）</label>
+  <input id="shopName" type="text" maxlength="30" placeholder="例如：小花美甲工作室（虛構範例）">
+  <button class="btn-main" id="calcBtn" type="button">算提醒時機表</button>
+  <div class="btn-row">
+    <button class="btn-ghost" id="sampleBtn" type="button">載入虛構範例</button>
+    <button class="btn-ghost" id="clearBtn" type="button">清空</button>
+  </div>
+</section>
+
+<section class="card" aria-label="提醒時機表">
+  <h2>② 提醒時機表</h2>
+  <div class="big" aria-live="polite">
+    <div class="cap">常見回訪節奏（參考）</div>
+    <div class="num" id="cycleLabel">尚未計算</div>
+  </div>
+  <div class="grid">
+    <div class="stat"><b id="nextDate">–</b><span>建議下次服務日</span></div>
+    <div class="stat"><b>最多 3 則</b><span>同一輪提醒上限</span></div>
+    <div class="stat"><b id="gapLabel">–</b><span>兩則之間至少間隔</span></div>
+  </div>
+  <div class="verdict" id="verdict">選好項目、按「算提醒時機表」，這裡會列出第幾天提醒、為什麼、沒回怎麼辦。</div>
+  <div id="timeline"></div>
+  <p class="note">週期是常見節奏參考，不是統計數字，也不是承諾。客人狀況、項目內容、店內做法不同，節奏就不同，請依店內實況調整。提醒做得好，只是讓客人想起你，不保證回購。</p>
+</section>
+
+<section class="card" aria-label="提醒文範例">
+  <h2>③ 三版提醒文，複製後改成你的語氣</h2>
+  <p class="note">範例裡的「［稱呼］」請換成你平常叫客人的方式。不要在這裡填客人全名、電話或生日。</p>
+  <label for="msgWarm">版本一・溫暖關心（適合第一則）</label>
+  <textarea id="msgWarm" readonly></textarea>
+  <div class="btn-row"><button class="btn-ghost" data-copy="msgWarm" type="button">複製版本一</button></div>
+  <label for="msgShort">版本二・簡短預約（適合第二則）</label>
+  <textarea id="msgShort" readonly></textarea>
+  <div class="btn-row"><button class="btn-ghost" data-copy="msgShort" type="button">複製版本二</button></div>
+  <label for="msgLast">版本三・最後輕問（適合第三則，沒回就停）</label>
+  <textarea id="msgLast" readonly></textarea>
+  <div class="btn-row"><button class="btn-ghost" data-copy="msgLast" type="button">複製版本三</button></div>
+</section>
+
+<section class="card" aria-label="次數界線">
+  <h2>④ 次數界線：不過密，沒回就停</h2>
+  <div class="row"><p class="when">同一輪最多 3 則</p><p>關心一則、預約提醒一則、最後輕問一則。三則都沒回，這一輪就結束，不再追。</p></div>
+  <div class="row"><p class="when">兩則之間拉開距離</p><p id="gapRule">間隔天數會依項目週期計算，短週期項目間隔短一點，長週期項目間隔拉長。</p></div>
+  <div class="row stop"><p class="when">客人說不要，就立刻停</p><p>客人回覆不需要、暫時不方便、已經有安排，或請你不要再傳，就停下這一輪，也不要換個說法再問一次。在店內紀錄裡註記她的偏好，下次尊重。</p></div>
+  <div class="row stop"><p class="when">沒回不等於拒絕，也不等於要催</p><p>沒回可能只是忙。第三則輕問之後安靜下來，等下一個自然時機，例如她主動聯絡、節日前後的一次問候，再重新開始一輪，不要連續轟炸。</p></div>
+  <div class="row"><p class="when">時間與語氣</p><p>避開深夜與清晨。語氣是提醒與關心，不是催促；不寫讓人有壓力或罪惡感的話，不拿名額與期限嚇人，期限與名額要寫就寫真的。</p></div>
+</section>
+
+<section class="card" aria-label="分享圖卡">
+  <h2>⑤ 做一張圖，貼在店裡提醒自己</h2>
+  <canvas id="shareCard" width="1080" height="1080" aria-label="分享圖卡預覽"></canvas>
+  <div class="btn-row">
+    <button class="btn-ghost" id="dlBtn" type="button">下載圖卡</button>
+    <button class="btn-ghost" id="copyShareBtn" type="button">複製分享文字</button>
+    <button class="btn-ghost" id="shareBtn" type="button">分享這個工具</button>
+  </div>
+</section>
+
+<footer>
+  <p>免費開源小工具，由馥靈之鑰 Hour Light 整理分享：<a href="https://hourlightkey.com">hourlightkey.com</a></p>
+  <p>更多美業小工具：<a href="https://hourlight-skills.github.io/beauty-ai-skills/tools/">hourlight-skills.github.io/beauty-ai-skills/tools</a></p>
+  <p>提醒的目的是讓客人想起你，不是施壓。週期請依店內實況調整。</p>
+</footer>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+var $ = function(id){ return document.getElementById(id); };
+
+/* 週期為常見節奏參考，依店內實況調整；不代表統計結果，也不保證回購。
+   touches：服務後第幾天提醒、名稱、理由。 */
+var SERVICES = {
+  nail: {
+    name: "美甲", cycle: 24, cycleLabel: "約 3 到 4 週",
+    nextWhat: "卸甲或續做",
+    careTip: "這幾天指甲邊緣有沒有不舒服的地方？",
+    touches: [
+      {day: 3, title: "關心維持狀況", why: "剛做完幾天，客人最有感覺。先關心，不談預約，讓她覺得被記得。"},
+      {day: 17, title: "預約提醒", why: "離常見卸甲或續做時間約一週，先提醒她排時間，也方便你安排空檔。"},
+      {day: 27, title: "最後輕問", why: "已過常見節奏幾天，輕輕問一次就好。沒回就停這一輪，不再追。"}
+    ]
+  },
+  lash: {
+    name: "美睫", cycle: 21, cycleLabel: "約 2 到 3 週",
+    nextWhat: "補接",
+    careTip: "這幾天眼睛周圍還習慣嗎？",
+    touches: [
+      {day: 2, title: "關心適應狀況", why: "剛接完一兩天，先確認適應狀況，不談預約。"},
+      {day: 14, title: "預約提醒", why: "離常見補接時間約一週，先提醒她排時間，補接效果比較接得上。"},
+      {day: 24, title: "最後輕問", why: "已過常見節奏幾天，輕輕問一次。沒回就停這一輪，不再追。"}
+    ]
+  },
+  facial: {
+    name: "做臉", cycle: 28, cycleLabel: "約 4 週",
+    nextWhat: "下一次保養課程",
+    careTip: "這幾天肌膚感覺還穩定嗎？",
+    touches: [
+      {day: 2, title: "關心感受", why: "課程後一兩天，先關心感受與居家保養，不談預約。"},
+      {day: 21, title: "預約提醒", why: "離下一次常見保養時間約一週，先提醒她排時間。"},
+      {day: 33, title: "最後輕問", why: "已過常見節奏幾天，輕輕問一次。沒回就停這一輪，不再追。"}
+    ]
+  },
+  aroma: {
+    name: "芳療按摩", cycle: 21, cycleLabel: "約 2 到 4 週",
+    nextWhat: "下一次放鬆時間",
+    careTip: "這幾天肩頸有沒有比較輕鬆一點？",
+    touches: [
+      {day: 2, title: "關心感受", why: "按摩後一兩天，先關心感受，不談預約。"},
+      {day: 14, title: "預約提醒", why: "離下一次常見放鬆時間約一週，先提醒她留時間給自己。"},
+      {day: 26, title: "最後輕問", why: "已過常見節奏幾天，輕輕問一次。沒回就停這一輪，不再追。"}
+    ]
+  },
+  hair: {
+    name: "美髮染燙", cycle: 49, cycleLabel: "約 6 到 8 週",
+    nextWhat: "補染或整理髮型",
+    careTip: "這幾天髮色與捲度還習慣嗎？",
+    touches: [
+      {day: 3, title: "關心整理狀況", why: "染燙後幾天，先關心好不好整理，不談預約。"},
+      {day: 35, title: "預約提醒", why: "離常見補染或整理時間約兩週，先提醒她排時間，熱門時段比較好安排。"},
+      {day: 56, title: "最後輕問", why: "已到常見節奏尾端，輕輕問一次。沒回就停這一輪，不再追。"}
+    ]
+  },
+  tattoo: {
+    name: "紋繡補色", cycle: 42, cycleLabel: "約 4 到 8 週",
+    nextWhat: "補色",
+    careTip: "這幾天照顧上有沒有不清楚的地方？",
+    touches: [
+      {day: 7, title: "關心照顧狀況", why: "一週左右先關心照顧狀況，有疑問早點回答。實際照顧方式以店內說明為準。"},
+      {day: 35, title: "預約提醒", why: "接近常見補色時間，先提醒她排時間。補色時機請依店內說明與客人狀況判斷。"},
+      {day: 56, title: "最後輕問", why: "已到常見節奏尾端，輕輕問一次。沒回就停這一輪，不再追。"}
+    ]
+  }
+};
+
+var last = null;
+
+function customService(days){
+  var d = Math.max(5, Math.min(365, Math.round(days) || 28));
+  var first = d >= 14 ? 2 : 1;
+  var second = Math.max(first + 3, d - 7);
+  var third = d + Math.max(3, Math.round(d * 0.15));
+  if (third - second < 5) third = second + 5;
+  return {
+    name: "自填項目", cycle: d, cycleLabel: "約 " + d + " 天",
+    nextWhat: "下一次服務",
+    careTip: "這幾天感覺還好嗎？",
+    touches: [
+      {day: first, title: "關心感受", why: "服務後先關心感受，不談預約，讓客人覺得被記得。"},
+      {day: second, title: "預約提醒", why: "離你填的常見回訪時間約一週，先提醒她排時間。"},
+      {day: third, title: "最後輕問", why: "已過常見節奏幾天，輕輕問一次。沒回就停這一輪，不再追。"}
+    ]
+  };
+}
+
+function parseDate(v){
+  if (!v) return null;
+  var p = v.split("-");
+  if (p.length !== 3) return null;
+  var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+  return isNaN(d.getTime()) ? null : d;
+}
+function addDays(d, n){
+  var x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  x.setDate(x.getDate() + n);
+  return x;
+}
+function fmt(d){
+  var w = ["日","一","二","三","四","五","六"][d.getDay()];
+  return (d.getMonth() + 1) + " 月 " + d.getDate() + " 日（週" + w + "）";
+}
+
+function currentService(){
+  var key = $("service").value;
+  if (key === "custom") return customService(Number($("customDays").value));
+  return SERVICES[key];
+}
+
+function buildMessages(svc, shop, nextDateText){
+  var sign = shop ? "\n我是" + shop + "，有需要再跟我說就好。" : "\n有需要再跟我說就好。";
+  var when = nextDateText ? "差不多 " + nextDateText + " 前後" : "差不多這幾天前後";
+  return {
+    warm: "［稱呼］您好，上次" + svc.name + "做完之後，" + svc.careTip
+      + "\n有任何不習慣的地方都可以跟我說，我再幫您看看怎麼調整。" + sign,
+    short: "［稱呼］您好，提醒一下，" + when + "差不多是" + svc.nextWhat + "的時間了。"
+      + "\n這週還有幾個空檔，您看哪一天比較方便？我先幫您留著。" + sign,
+    lastMsg: "［稱呼］您好，前陣子有提醒您" + svc.nextWhat + "的時間，怕您忙沒看到，再輕輕問一次。"
+      + "\n如果最近不方便也沒關係，等您想來的時候再跟我說就好，我不會一直打擾您。" + sign
+  };
+}
+
+function render(){
+  var svc = currentService();
+  var base = parseDate($("lastDate").value);
+  var shop = $("shopName").value.trim();
+  var gaps = [];
+  for (var i = 1; i < svc.touches.length; i++) gaps.push(svc.touches[i].day - svc.touches[i-1].day);
+  var minGap = Math.min.apply(null, gaps);
+
+  $("cycleLabel").textContent = svc.name + "・" + svc.cycleLabel;
+  $("nextDate").textContent = base ? fmt(addDays(base, svc.cycle)) : "服務後第 " + svc.cycle + " 天";
+  $("gapLabel").textContent = "至少 " + minGap + " 天";
+  $("gapRule").textContent = svc.name + "這一輪，兩則提醒之間至少間隔 " + minGap
+    + " 天。客人有回覆就照她的節奏走，不用照表硬傳；客人沒回，也不要縮短間隔催促。";
+  $("verdict").textContent = svc.name + "常見節奏是" + svc.cycleLabel
+    + "。同一輪最多提醒 3 則：第 " + svc.touches[0].day + " 天關心、第 "
+    + svc.touches[1].day + " 天提醒預約、第 " + svc.touches[2].day
+    + " 天最後輕問，沒回就停。週期是參考，請依店內實況調整。";
+
+  var box = $("timeline");
+  box.textContent = "";
+  svc.touches.forEach(function(t, idx){
+    var div = document.createElement("div");
+    div.className = "row" + (idx === 2 ? " stop" : "");
+    var head = document.createElement("p");
+    head.className = "when";
+    head.textContent = "第 " + (idx + 1) + " 則・服務後第 " + t.day + " 天"
+      + (base ? "（" + fmt(addDays(base, t.day)) + "）" : "");
+    var tag = document.createElement("span");
+    tag.className = "tag";
+    tag.textContent = t.title;
+    head.appendChild(tag);
+    var why = document.createElement("p");
+    why.textContent = "為什麼這時候：" + t.why;
+    div.appendChild(head);
+    div.appendChild(why);
+    if (idx === 2){
+      var stop = document.createElement("p");
+      stop.textContent = "停損規則：這一則傳完，客人沒回就停。不要再補第四則，也不要換帳號或換說法再問。";
+      div.appendChild(stop);
+    }
+    box.appendChild(div);
+  });
+
+  var msgs = buildMessages(svc, shop, base ? fmt(addDays(base, svc.cycle)) : "");
+  $("msgWarm").value = msgs.warm;
+  $("msgShort").value = msgs.short;
+  $("msgLast").value = msgs.lastMsg;
+
+  last = {svc: svc, base: base, minGap: minGap};
+  drawCard(svc);
+}
+
+function drawCard(svc){
+  var c = $("shareCard"), x = c.getContext("2d");
+  x.fillStyle = "#F0EEE9"; x.fillRect(0, 0, 1080, 1080);
+  x.fillStyle = "#6B3946"; x.fillRect(0, 0, 1080, 18);
+  x.textAlign = "center";
+  x.fillStyle = "#007B7F"; x.font = "700 44px 'Noto Sans TC',sans-serif";
+  x.fillText("美業小店免費工具", 540, 140);
+  x.fillStyle = "#3D3835"; x.font = "700 60px 'Noto Sans TC',sans-serif";
+  x.fillText(svc ? svc.name + "回購提醒" : "回購提醒時機表", 540, 255);
+  x.fillStyle = "#6B3946"; x.font = "900 92px 'Noto Sans TC',sans-serif";
+  x.fillText(svc ? svc.cycleLabel : "最多 3 則", 540, 410);
+  x.fillStyle = "#3D3835"; x.font = "400 46px 'Noto Sans TC',sans-serif";
+  if (svc){
+    x.fillText("第 " + svc.touches[0].day + " 天・關心", 540, 540);
+    x.fillText("第 " + svc.touches[1].day + " 天・提醒預約", 540, 630);
+    x.fillText("第 " + svc.touches[2].day + " 天・最後輕問", 540, 720);
+  } else {
+    x.fillText("關心・提醒預約・最後輕問", 540, 560);
+    x.fillText("沒回就停，不過密", 540, 650);
+  }
+  x.fillStyle = "#E88A2C"; x.beginPath(); x.arc(540, 800, 14, 0, Math.PI * 2); x.fill();
+  x.fillStyle = "#007B7F"; x.font = "700 42px 'Noto Sans TC',sans-serif";
+  x.fillText("沒回就停，提醒不過密", 540, 895);
+  x.fillStyle = "#6f675f"; x.font = "400 34px 'Noto Sans TC',sans-serif";
+  x.fillText("hourlight-skills.github.io/beauty-ai-skills/tools", 540, 975);
+  x.fillText("週期為常見節奏參考，依店內實況調整", 540, 1025);
+}
+
+function toast(msg){
+  var t = $("toast"); t.textContent = msg; t.classList.add("show");
+  setTimeout(function(){ t.classList.remove("show"); }, 2200);
+}
+function copyText(text, okMsg){
+  if (!text){ toast("還沒有可以複製的內容，先算一次"); return; }
+  function fallback(){
+    var ta = document.createElement("textarea");
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); toast(okMsg); }
+    catch (e) { toast("複製失敗，請長按文字自己複製"); }
+    ta.remove();
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){ toast(okMsg); }, fallback);
+  } else fallback();
+}
+
+$("service").addEventListener("change", function(){
+  $("customWrap").className = $("service").value === "custom" ? "" : "hidden";
+  render();
+});
+$("customDays").addEventListener("input", render);
+$("lastDate").addEventListener("change", render);
+$("shopName").addEventListener("input", render);
+$("calcBtn").addEventListener("click", function(){
+  render();
+  toast("時機表算好了，往下看三版提醒文");
+});
+$("sampleBtn").addEventListener("click", function(){
+  $("service").value = "nail";
+  $("customWrap").className = "hidden";
+  var today = new Date();
+  var iso = today.getFullYear() + "-"
+    + String(today.getMonth() + 1).padStart(2, "0") + "-"
+    + String(today.getDate()).padStart(2, "0");
+  $("lastDate").value = iso;
+  $("shopName").value = "小花美甲工作室（虛構範例）";
+  render();
+  toast("已載入虛構範例，日期是今天，只在本機計算");
+});
+$("clearBtn").addEventListener("click", function(){
+  $("lastDate").value = "";
+  $("shopName").value = "";
+  render();
+  toast("已清空日期與店名");
+});
+Array.prototype.forEach.call(document.querySelectorAll("[data-copy]"), function(btn){
+  btn.addEventListener("click", function(){
+    copyText($(btn.getAttribute("data-copy")).value, "提醒文已複製，記得換稱呼與語氣");
+  });
+});
+$("copyShareBtn").addEventListener("click", function(){
+  var head = last
+    ? last.svc.name + "常見節奏" + last.svc.cycleLabel + "，提醒最多 3 則，沒回就停。\n"
+    : "客人做完之後，第幾天提醒剛剛好？\n";
+  copyText(head + "回購提醒時機表（免費、本機計算）："
+    + "https://hourlight-skills.github.io/beauty-ai-skills/tools/repurchase-reminder.html",
+    "分享文字已複製");
+});
+$("dlBtn").addEventListener("click", function(){
+  var a = document.createElement("a");
+  a.download = "repurchase-reminder.png";
+  a.href = $("shareCard").toDataURL("image/png");
+  a.click(); toast("圖卡已下載");
+});
+$("shareBtn").addEventListener("click", function(){
+  var url = "https://hourlight-skills.github.io/beauty-ai-skills/tools/repurchase-reminder.html";
+  if (navigator.share){
+    navigator.share({title: "回購提醒時機表", text: "客人做完之後，第幾天提醒剛剛好？", url: url})
+      .catch(function(){ /* 使用者取消 */ });
+  } else copyText(url, "工具連結已複製");
+});
+
+render();
+</script>
+</body>
+</html>

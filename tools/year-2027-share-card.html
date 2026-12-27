@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2027 流年試算分享卡｜算出你的流年數</title>
+<meta name="description" content="填入生日，在本機算出生命靈數與 2027 流年數，產生一張可以下載分享的圖卡。生日不上傳、不儲存。公開常見算法簡化版，娛樂與自我覺察參考。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="我的 2027 流年數是幾號？">
+<meta property="og:description" content="2027 流年試算分享卡。免費、本機計算、生日不上傳。">
+<meta property="og:url" content="https://hourlight-skills.github.io/beauty-ai-skills/tools/year-2027-share-card.html">
+<meta property="og:locale" content="zh_TW">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root{--bg:#F0EEE9;--rose:#6B3946;--teal:#007B7F;--orange:#E88A2C;--ink:#3D3835;--pink:#FFCCCC;--card:#fff;--line:#e3ddd4}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;font-size:18px;line-height:1.6}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px 64px}
+header{padding:28px 4px 8px}
+.eyebrow{color:var(--teal);font-weight:700;letter-spacing:.08em;font-size:15px}
+h1{color:var(--rose);font-size:clamp(32px,8vw,48px);line-height:1.2;margin:8px 0}
+.sub{font-size:19px;margin:0 0 6px}
+.note{font-size:15px;color:#6f675f}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;margin:18px 0;box-shadow:0 6px 24px rgba(107,57,70,.06)}
+h2{color:var(--rose);font-size:26px;margin:0 0 14px}
+label{display:block;font-weight:700;margin:14px 0 6px}
+input[type=date]{width:100%;font:inherit;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);min-height:56px}
+button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:14px 22px;cursor:pointer;min-height:52px}
+.btn-main{background:var(--teal);color:#fff;width:100%;font-size:20px;margin-top:16px}
+.btn-ghost{background:#fff;color:var(--rose);border:1.5px solid var(--rose)}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.btn-row button{flex:1;min-width:150px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
+.stat{background:var(--bg);border-radius:14px;padding:18px 12px;text-align:center}
+.stat .cap{font-size:15px;color:#6f675f}
+.stat b{display:block;font-size:56px;line-height:1.15;color:var(--rose)}
+.stat p{margin:6px 0 0;font-size:16px}
+.verdict{margin-top:16px;background:#fdf6ee;border-left:6px solid var(--orange);border-radius:10px;padding:14px 16px;font-size:18px}
+canvas{width:100%;height:auto;border-radius:16px;border:1px solid var(--line);display:block}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(80px);background:var(--rose);color:#fff;padding:12px 22px;border-radius:999px;font-weight:700;transition:transform .25s;z-index:9;max-width:92vw;text-align:center}
+.toast.show{transform:translateX(-50%) translateY(0)}
+footer{font-size:15px;color:#6f675f;padding:8px 4px}
+footer a{color:var(--teal)}
+.cta{display:block;text-align:center;background:var(--rose);color:#fff;text-decoration:none;font-weight:700;font-size:19px;border-radius:999px;padding:16px 22px;margin-top:16px}
+@media(max-width:560px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="eyebrow">免費小工具・本機計算</div>
+  <h1>我的 2027 流年數<br>是幾號？</h1>
+  <p class="sub">2027 流年試算分享卡</p>
+  <p class="note">生日只在你的手機或電腦裡計算，不上傳、不儲存、不登入。請填自己的生日就好，不要填他人的生日拿去公開分享。下方範例是虛構的日期，不是任何真人的生日。</p>
+</header>
+
+<section class="card" aria-label="填入生日試算">
+  <h2>① 填你的生日</h2>
+  <label for="birthIn">出生日期</label>
+  <input type="date" id="birthIn" min="1900-01-01" max="2027-12-31">
+  <p class="note">算法是公開常見的簡化版：生命靈數把生日年月日的數字全部加起來，化到個位數，其中 11 與 22 保留不拆，這是常見算法之一；2027 流年數把出生月、出生日與 2027 的數字加起來，化到個位數。不同流派的算法可能不同，結果僅供娛樂與自我覺察參考。</p>
+  <button class="btn-main" id="calcBtn" type="button">算我的 2027 流年數</button>
+  <div class="btn-row">
+    <button class="btn-ghost" id="sampleBtn" type="button">用虛構範例試試</button>
+    <button class="btn-ghost" id="clearBtn" type="button">清空</button>
+  </div>
+</section>
+
+<section class="card" aria-label="試算結果">
+  <h2>② 你的數字</h2>
+  <div class="grid" aria-live="polite">
+    <div class="stat">
+      <span class="cap">生命靈數</span>
+      <b id="lifeNum">–</b>
+      <p id="lifeText">填入生日後，這裡會出現一句提醒。</p>
+    </div>
+    <div class="stat">
+      <span class="cap">2027 流年數</span>
+      <b id="yearNum">–</b>
+      <p id="yearText">填入生日後，這裡會出現一句提醒。</p>
+    </div>
+  </div>
+  <div class="verdict" id="verdict">先填生日、按上面那顆按鈕。提醒只是陪你多想一想，不是預言，也不是承諾。</div>
+  <p class="note" id="calcDetail"></p>
+</section>
+
+<section class="card" aria-label="分享圖卡">
+  <h2>③ 下載分享圖卡</h2>
+  <p class="note">圖卡上只有流年數與一句話，不會顯示你的完整生日。</p>
+  <canvas id="shareCard" width="1080" height="1080" aria-label="分享圖卡預覽"></canvas>
+  <div class="btn-row">
+    <button class="btn-ghost" id="dlBtn" type="button">下載圖卡</button>
+    <button class="btn-ghost" id="copyShareBtn" type="button">複製分享文字</button>
+    <button class="btn-ghost" id="shareBtn" type="button">分享這個工具</button>
+  </div>
+  <a class="cta" href="https://hourlightkey.com">完整版到馥靈之鑰官網免費試算</a>
+</section>
+
+<footer>
+  <p>免費開源小工具，由馥靈之鑰 Hour Light 整理分享。更多小工具：<a href="https://hourlight-skills.github.io/beauty-ai-skills/tools/">hourlight-skills.github.io/beauty-ai-skills/tools</a></p>
+  <p>這裡用的是公開常見算法的簡化版，不同流派算法可能不同。結果僅供娛樂與自我覺察參考，不做任何健康或財務上的承諾；重要決定請回到你自己的判斷與專業意見。</p>
+</footer>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const TOOL_URL = "https://hourlight-skills.github.io/beauty-ai-skills/tools/year-2027-share-card.html";
+
+/* 每個數字一句中性提醒：不預言、不承諾，陪人多想一想 */
+const LIFE_TEXT = {
+  1:"習慣自己先往前走，記得偶爾回頭看看同行的人。",
+  2:"細膩是你的長處，做決定前先把自己的需要也放進來。",
+  3:"點子很多，先挑一件做完，成就感會自己跟上來。",
+  4:"一步一步來很踏實，留一點彈性給臨時的變化。",
+  5:"喜歡新鮮感，換方向之前先想想這次想帶走什麼。",
+  6:"很會照顧身邊的人，也別忘了把自己排進名單裡。",
+  7:"喜歡想清楚再動，偶爾先試一小步，答案會更清楚。",
+  8:"做事有企圖心，把力氣放在真正重要的那幾件事上。",
+  9:"心裡裝著很多人的事，先把自己的生活過穩。",
+  11:"感受力敏銳，把直覺寫下來，過幾天再回頭看一次。",
+  22:"想做的事規模不小，拆成小步驟，慢慢累積就好。"
+};
+const YEAR_TEXT = {
+  1:"2027 適合替新計畫起個頭，先做最小的那一步。",
+  2:"2027 多留一點時間給合作與傾聽，慢一點沒關係。",
+  3:"2027 適合把想法說出來、寫下來，讓別人看見。",
+  4:"2027 把基礎打穩，整理好手邊的清單與節奏。",
+  5:"2027 可能會有想調整方向的時候，先盤點再決定。",
+  6:"2027 多陪陪重要的人，也把自己的生活照顧好。",
+  7:"2027 留時間給自己沉澱，讀一本書、想一件心事。",
+  8:"2027 適合整理目標與資源，一件一件推進。",
+  9:"2027 適合收尾與放下，把空間留給下一個階段。"
+};
+
+/* 數字加總化簡：生命靈數保留 11 與 22（常見算法之一），流年數化到個位 */
+function digitSum(n){
+  let s = 0;
+  const str = String(n);
+  for(let i = 0; i < str.length; i++) s += Number(str[i]);
+  return s;
+}
+function reduceLife(n){
+  let v = n;
+  while(v > 9 && v !== 11 && v !== 22) v = digitSum(v);
+  return v;
+}
+function reduceYear(n){
+  let v = n;
+  while(v > 9) v = digitSum(v);
+  return v;
+}
+function lifeNumber(year, month, day){
+  const digits = String(year).padStart(4,"0") + String(month).padStart(2,"0") + String(day).padStart(2,"0");
+  let s = 0;
+  for(let i = 0; i < digits.length; i++) s += Number(digits[i]);
+  return {total:s, value:reduceLife(s)};
+}
+function yearNumber(month, day){
+  const digits = String(month).padStart(2,"0") + String(day).padStart(2,"0") + "2027";
+  let s = 0;
+  for(let i = 0; i < digits.length; i++) s += Number(digits[i]);
+  return {total:s, value:reduceYear(s)};
+}
+
+let last = null;
+
+function wrapText(x, text, cx, y, maxWidth, lineHeight){
+  const chars = Array.from(text);
+  const lines = [];
+  let line = "";
+  chars.forEach(ch => {
+    if(x.measureText(line + ch).width > maxWidth && line !== ""){
+      lines.push(line);
+      line = ch;
+    } else {
+      line += ch;
+    }
+  });
+  if(line !== "") lines.push(line);
+  lines.forEach((l, i) => x.fillText(l, cx, y + i * lineHeight));
+  return lines.length;
+}
+
+/* 圖卡只放流年數與一句話，不放生日 */
+function drawCard(yearValue){
+  const c = $("shareCard"), x = c.getContext("2d");
+  x.fillStyle = "#F0EEE9"; x.fillRect(0,0,1080,1080);
+  x.fillStyle = "#6B3946"; x.fillRect(0,0,1080,18);
+  x.textAlign = "center";
+  x.fillStyle = "#007B7F"; x.font = "700 44px 'Noto Sans TC',sans-serif";
+  x.fillText("2027 流年試算分享卡", 540, 150);
+  x.fillStyle = "#3D3835"; x.font = "700 58px 'Noto Sans TC',sans-serif";
+  x.fillText(yearValue === null ? "我的 2027 流年數" : "我的 2027 流年數是", 540, 275);
+  x.fillStyle = "#6B3946"; x.font = "900 300px 'Noto Sans TC',sans-serif";
+  x.fillText(yearValue === null ? "？" : String(yearValue), 540, 600);
+  x.fillStyle = "#3D3835"; x.font = "400 48px 'Noto Sans TC',sans-serif";
+  const sentence = yearValue === null ? "填入生日，算出你的流年數" : YEAR_TEXT[yearValue];
+  wrapText(x, sentence, 540, 720, 860, 72);
+  x.fillStyle = "#E88A2C"; x.beginPath(); x.arc(540, 880, 14, 0, Math.PI*2); x.fill();
+  x.fillStyle = "#007B7F"; x.font = "700 42px 'Noto Sans TC',sans-serif";
+  x.fillText("你也算算看你的 2027", 540, 955);
+  x.fillStyle = "#6f675f"; x.font = "400 32px 'Noto Sans TC',sans-serif";
+  x.fillText("hourlight-skills.github.io/beauty-ai-skills/tools", 540, 1015);
+}
+
+function runCalc(isSample){
+  const raw = $("birthIn").value;
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(raw);
+  if(!m){
+    last = null;
+    $("lifeNum").textContent = "–";
+    $("yearNum").textContent = "–";
+    $("lifeText").textContent = "填入生日後，這裡會出現一句提醒。";
+    $("yearText").textContent = "填入生日後，這裡會出現一句提醒。";
+    $("verdict").textContent = "還沒有填生日。填好日期、按「算我的 2027 流年數」，或先用虛構範例試試。";
+    $("calcDetail").textContent = "";
+    drawCard(null);
+    return null;
+  }
+  const year = Number(m[1]), month = Number(m[2]), day = Number(m[3]);
+  const check = new Date(Date.UTC(year, month - 1, day));
+  if(check.getUTCFullYear() !== year || check.getUTCMonth() !== month - 1 || check.getUTCDate() !== day){
+    $("verdict").textContent = "這個日期不存在，請確認年月日再算一次。";
+    return null;
+  }
+  const life = lifeNumber(year, month, day);
+  const yr = yearNumber(month, day);
+  last = {life:life.value, year:yr.value};
+  $("lifeNum").textContent = life.value;
+  $("yearNum").textContent = yr.value;
+  $("lifeText").textContent = LIFE_TEXT[life.value];
+  $("yearText").textContent = YEAR_TEXT[yr.value];
+  $("verdict").textContent = (isSample ? "這是虛構範例的結果。" : "")
+    + "你的 2027 流年數是 " + yr.value + " 號。"
+    + YEAR_TEXT[yr.value]
+    + "這是公開常見算法的簡化版，僅供娛樂與自我覺察參考。";
+  $("calcDetail").textContent = "計算過程：生命靈數把生日年月日的數字加起來是 " + life.total
+    + "，化簡後是 " + life.value + (life.value === 11 || life.value === 22 ? "（11 與 22 在這個算法裡保留不拆）" : "")
+    + "；2027 流年數把出生月、出生日與 2027 的數字加起來是 " + yr.total
+    + "，化簡後是 " + yr.value + "。不同流派算法可能不同。";
+  drawCard(yr.value);
+  return last;
+}
+
+function toast(msg){
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2200);
+}
+async function copyText(text, okMsg){
+  try{ await navigator.clipboard.writeText(text); toast(okMsg); }
+  catch(e){
+    const ta = document.createElement("textarea");
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); toast(okMsg); }
+    catch(_){ toast("複製失敗，請長按文字自己複製"); }
+    ta.remove();
+  }
+}
+
+$("calcBtn").addEventListener("click", () => {
+  const r = runCalc(false);
+  toast(r ? "算好了，你的 2027 流年數是 " + r.year + " 號" : "先填入生日");
+});
+$("sampleBtn").addEventListener("click", () => {
+  $("birthIn").value = "1990-05-17";
+  runCalc(true);
+  toast("已載入虛構範例，不是任何真人的生日");
+});
+$("clearBtn").addEventListener("click", () => {
+  $("birthIn").value = "";
+  runCalc(false);
+});
+$("copyShareBtn").addEventListener("click", () => {
+  const head = last
+    ? "我的 2027 流年數是 " + last.year + " 號。" + YEAR_TEXT[last.year] + "\n"
+    : "我的 2027 流年數是幾號？\n";
+  copyText(head + "你也算算看（免費、本機計算）： " + TOOL_URL, "分享文字已複製");
+});
+$("dlBtn").addEventListener("click", () => {
+  const a = document.createElement("a");
+  a.download = "year-2027-share-card.png";
+  a.href = $("shareCard").toDataURL("image/png");
+  a.click(); toast("圖卡已下載");
+});
+$("shareBtn").addEventListener("click", async () => {
+  if(navigator.share){
+    try{ await navigator.share({title:"2027 流年試算分享卡", text:"我的 2027 流年數是幾號？", url:TOOL_URL}); }
+    catch(e){ /* user cancelled */ }
+  } else copyText(TOOL_URL, "工具連結已複製");
+});
+
+drawCard(null);
+</script>
+</body>
+</html>

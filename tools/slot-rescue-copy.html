@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>空檔救援文案產生器｜臨時有空檔，3 版文案直接貼</title>
+<meta name="description" content="美業小店臨時空出時段，選好時間、項目與語氣，立刻產生 3 版可貼限動與貼文的招客人文案，附 1080x1080 分享圖卡。全部在你的瀏覽器計算，不上傳任何資料。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="臨時有空檔？3 版招客人文案直接貼">
+<meta property="og:description" content="空檔救援文案產生器。免費、本機產生、不上傳資料。">
+<meta property="og:url" content="https://hourlight-skills.github.io/beauty-ai-skills/tools/slot-rescue-copy.html">
+<meta property="og:locale" content="zh_TW">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root{--bg:#F0EEE9;--rose:#6B3946;--teal:#007B7F;--orange:#E88A2C;--ink:#3D3835;--pink:#FFCCCC;--card:#fff;--line:#e3ddd4}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;font-size:18px;line-height:1.6}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px 64px}
+header{padding:28px 4px 8px}
+.eyebrow{color:var(--teal);font-weight:700;letter-spacing:.08em;font-size:15px}
+h1{color:var(--rose);font-size:clamp(32px,8vw,48px);line-height:1.2;margin:8px 0}
+.sub{font-size:19px;margin:0 0 6px}
+.note{font-size:15px;color:#6f675f}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;margin:18px 0;box-shadow:0 6px 24px rgba(107,57,70,.06)}
+h2{color:var(--rose);font-size:26px;margin:0 0 14px}
+label{display:block;font-weight:700;margin:16px 0 8px}
+input[type=text]{width:100%;font:inherit;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+textarea{width:100%;font:inherit;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);min-height:150px;resize:vertical}
+.chips{display:flex;gap:10px;flex-wrap:wrap}
+.chip{font:inherit;font-weight:700;border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:10px 20px;cursor:pointer;min-height:48px}
+.chip[aria-pressed=true]{background:var(--rose);border-color:var(--rose);color:#fff}
+button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:14px 22px;cursor:pointer;min-height:52px}
+.btn-main{background:var(--teal);color:#fff;width:100%;font-size:20px;margin-top:20px}
+.btn-ghost{background:#fff;color:var(--rose);border:1.5px solid var(--rose)}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.btn-row button{flex:1;min-width:150px}
+.verdict{margin-top:16px;background:#fdf3f3;border-left:6px solid var(--orange);border-radius:10px;padding:14px 16px;font-size:17px}
+.version{border:1px solid var(--line);border-radius:16px;padding:16px;margin:14px 0}
+.version h3{color:var(--rose);font-size:21px;margin:0 0 8px}
+.version .btn-row{margin-top:10px}
+canvas{width:100%;height:auto;border-radius:16px;border:1px solid var(--line);display:block}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(80px);background:var(--rose);color:#fff;padding:12px 22px;border-radius:999px;font-weight:700;transition:transform .25s;z-index:9;max-width:92vw;text-align:center}
+.toast.show{transform:translateX(-50%) translateY(0)}
+footer{font-size:15px;color:#6f675f;padding:8px 4px}
+footer a{color:var(--teal)}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="eyebrow">美業小店免費工具</div>
+  <h1>臨時有空檔？<br>3 版文案直接貼</h1>
+  <p class="sub">空檔救援文案產生器</p>
+  <p class="note">全部在你的手機或電腦裡產生，不上傳、不登入、不收集客人資料。不要填客人姓名或電話。下方範例是虛構的，店名與內容都不是真的。</p>
+</header>
+
+<section class="card" aria-label="選空檔條件">
+  <h2>① 選空檔條件</h2>
+
+  <label>哪一天</label>
+  <div class="chips" id="dayChips" role="group" aria-label="哪一天">
+    <button class="chip" type="button" data-value="今天" aria-pressed="true">今天</button>
+    <button class="chip" type="button" data-value="明天" aria-pressed="false">明天</button>
+  </div>
+
+  <label>哪個時段</label>
+  <div class="chips" id="partChips" role="group" aria-label="哪個時段">
+    <button class="chip" type="button" data-value="上午" aria-pressed="false">上午</button>
+    <button class="chip" type="button" data-value="下午" aria-pressed="true">下午</button>
+    <button class="chip" type="button" data-value="晚上" aria-pressed="false">晚上</button>
+    <button class="chip" type="button" data-value="custom" aria-pressed="false">自填時間</button>
+  </div>
+  <div id="customTimeWrap" class="hidden">
+    <label for="customTime">自填時間（例如：下午 2:30、19:00）</label>
+    <input type="text" id="customTime" maxlength="30" placeholder="例如：下午 2:30">
+  </div>
+
+  <label>項目</label>
+  <div class="chips" id="itemChips" role="group" aria-label="項目">
+    <button class="chip" type="button" data-value="美甲" aria-pressed="true">美甲</button>
+    <button class="chip" type="button" data-value="美睫" aria-pressed="false">美睫</button>
+    <button class="chip" type="button" data-value="做臉" aria-pressed="false">做臉</button>
+    <button class="chip" type="button" data-value="芳療" aria-pressed="false">芳療</button>
+    <button class="chip" type="button" data-value="美髮" aria-pressed="false">美髮</button>
+    <button class="chip" type="button" data-value="custom" aria-pressed="false">自填</button>
+  </div>
+  <div id="customItemWrap" class="hidden">
+    <label for="customItem">自填項目（例如：手足保養）</label>
+    <input type="text" id="customItem" maxlength="30" placeholder="例如：手足保養">
+  </div>
+
+  <label>語氣</label>
+  <div class="chips" id="toneChips" role="group" aria-label="語氣">
+    <button class="chip" type="button" data-value="warm" aria-pressed="true">溫暖</button>
+    <button class="chip" type="button" data-value="playful" aria-pressed="false">俏皮</button>
+    <button class="chip" type="button" data-value="brief" aria-pressed="false">簡潔</button>
+  </div>
+
+  <label>優惠選項</label>
+  <div class="chips" id="offerChips" role="group" aria-label="優惠選項">
+    <button class="chip" type="button" data-value="none" aria-pressed="true">無優惠</button>
+    <button class="chip" type="button" data-value="gift" aria-pressed="false">加贈小項目</button>
+    <button class="chip" type="button" data-value="regular" aria-pressed="false">熟客優先</button>
+    <button class="chip" type="button" data-value="trial" aria-pressed="false">體驗價自填</button>
+  </div>
+  <div id="giftWrap" class="hidden">
+    <label for="giftName">加贈什麼（例如：手部去角質）</label>
+    <input type="text" id="giftName" maxlength="40" placeholder="例如：手部去角質">
+  </div>
+  <div id="trialWrap" class="hidden">
+    <label for="trialPrice">體驗價（例如：體驗價 899 元，含基礎保養）</label>
+    <input type="text" id="trialPrice" maxlength="60" placeholder="例如：體驗價 899 元">
+  </div>
+
+  <label for="shopName">店名（選填，不填也可以）</label>
+  <input type="text" id="shopName" maxlength="40" placeholder="例如：小花美甲工作室（虛構範例）">
+  <label for="bookingWay">預約方式（選填）</label>
+  <input type="text" id="bookingWay" maxlength="40" placeholder="例如：私訊預約、LINE 預約">
+
+  <div class="verdict">優惠提醒：折扣不要傷品牌。空檔先想加贈小項目或熟客優先，價格照平常也站得住。寫體驗價時，只寫這次的價格與包含內容，不寫沒依據的原價對照，也不寫誇大的比較說法。條件與期限寫清楚，客人安心，你也安心。</div>
+
+  <button class="btn-main" id="genBtn" type="button">產生 3 版文案</button>
+  <div class="btn-row">
+    <button class="btn-ghost" id="sampleBtn" type="button">載入虛構範例</button>
+    <button class="btn-ghost" id="clearBtn" type="button">清空重選</button>
+  </div>
+</section>
+
+<section class="card" aria-label="文案結果">
+  <h2>② 挑一版，複製去貼</h2>
+  <p class="note">第 1 版適合限動，第 2 版適合貼文，第 3 版是短版，適合限動大字或私訊群發前先看。貼出前請自己確認時間還在、項目與優惠條件都屬實。</p>
+  <div id="results">
+    <p class="note">選好上面條件，按「產生 3 版文案」，這裡會出現 3 版。</p>
+  </div>
+  <div class="btn-row">
+    <button class="btn-ghost" id="copyAllBtn" type="button">複製全部 3 版</button>
+  </div>
+</section>
+
+<section class="card" aria-label="分享圖卡">
+  <h2>③ 做一張圖，貼限動招客人</h2>
+  <canvas id="shareCard" width="1080" height="1080" aria-label="分享圖卡預覽"></canvas>
+  <div class="btn-row">
+    <button class="btn-ghost" id="dlBtn" type="button">下載圖卡 PNG</button>
+    <button class="btn-ghost" id="copyShareBtn" type="button">複製分享文字</button>
+    <button class="btn-ghost" id="shareBtn" type="button">分享這個工具</button>
+  </div>
+  <p class="note">圖卡會跟著你選的時段、項目與優惠更新。下載後貼限動或貼文都可以。</p>
+</section>
+
+<footer>
+  <p>免費開源小工具，由馥靈之鑰 Hour Light 整理分享。更多美業小工具：<a href="https://hourlight-skills.github.io/beauty-ai-skills/tools/">hourlight-skills.github.io/beauty-ai-skills/tools</a></p>
+  <p>馥靈之鑰 Hour Light：<a href="https://hourlightkey.com">hourlightkey.com</a></p>
+  <p>空檔文案只寫真實的時間、項目與條件，不編名額、不編客人見證，也不承諾效果。</p>
+</footer>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const TOOL_URL = "https://hourlight-skills.github.io/beauty-ai-skills/tools/slot-rescue-copy.html";
+
+const state = {day:"今天", part:"下午", item:"美甲", tone:"warm", offer:"none"};
+let lastVersions = [];
+let lastSummary = null;
+
+function bindChips(wrapId, key, onChange){
+  const wrap = $(wrapId);
+  wrap.addEventListener("click", e => {
+    const btn = e.target.closest(".chip");
+    if(!btn) return;
+    wrap.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", c === btn ? "true" : "false"));
+    state[key] = btn.dataset.value;
+    if(onChange) onChange();
+  });
+}
+function setChips(wrapId, key, value){
+  state[key] = value;
+  $(wrapId).querySelectorAll(".chip").forEach(c =>
+    c.setAttribute("aria-pressed", c.dataset.value === value ? "true" : "false"));
+}
+function syncWraps(){
+  $("customTimeWrap").classList.toggle("hidden", state.part !== "custom");
+  $("customItemWrap").classList.toggle("hidden", state.item !== "custom");
+  $("giftWrap").classList.toggle("hidden", state.offer !== "gift");
+  $("trialWrap").classList.toggle("hidden", state.offer !== "trial");
+}
+bindChips("dayChips", "day");
+bindChips("partChips", "part", syncWraps);
+bindChips("itemChips", "item", syncWraps);
+bindChips("toneChips", "tone");
+bindChips("offerChips", "offer", syncWraps);
+
+function readInputs(){
+  const timeText = state.part === "custom"
+    ? ($("customTime").value.trim() || "有一個時段")
+    : state.part;
+  const itemText = state.item === "custom"
+    ? ($("customItem").value.trim() || "保養項目")
+    : state.item;
+  let offerText = "";
+  let offerShort = "";
+  if(state.offer === "gift"){
+    const g = $("giftName").value.trim() || "小項目加贈";
+    offerText = "這次預約，加贈" + g + "。";
+    offerShort = "加贈" + g;
+  } else if(state.offer === "regular"){
+    offerText = "先留給熟客優先預約，謝謝你們一直回來。";
+    offerShort = "熟客優先預約";
+  } else if(state.offer === "trial"){
+    const p = $("trialPrice").value.trim() || "體驗價歡迎私訊詢問";
+    offerText = p + "，包含內容與條件以預約時說明為準。";
+    offerShort = p;
+  }
+  return {
+    day: state.day,
+    timeText,
+    itemText,
+    tone: state.tone,
+    offerText,
+    offerShort,
+    shop: $("shopName").value.trim(),
+    booking: $("bookingWay").value.trim() || "私訊預約"
+  };
+}
+
+function buildVersions(v){
+  const when = v.day + timeJoin(v);
+  const shopLine = v.shop ? v.shop + "\n" : "";
+  const offerLine = v.offerText ? v.offerText + "\n" : "";
+  let a, b, c;
+  if(v.tone === "warm"){
+    a = shopLine + when + "，剛好空出一個" + v.itemText + "時段。\n"
+      + "如果你這陣子正想好好照顧自己，這個時間留給你。\n"
+      + offerLine
+      + "想預約的話，" + v.booking + "告訴我就可以。";
+    b = shopLine + "【空檔通知】" + when + "有" + v.itemText + "空檔。\n\n"
+      + "臨時空出來的時間，想留給剛好需要的人。\n"
+      + "慢慢來，不用趕，坐下來好好放鬆一下。\n"
+      + (v.offerText ? "\n" + v.offerText + "\n" : "")
+      + "\n預約方式：" + v.booking + "，時間確認後我會回覆你。";
+    c = when + " " + v.itemText + "空檔\n"
+      + (v.offerShort ? v.offerShort + "\n" : "")
+      + v.booking;
+  } else if(v.tone === "playful"){
+    a = shopLine + "欸，" + when + "突然空出一個" + v.itemText + "位置。\n"
+      + "這種時間通常一下就被訂走，先看到先贏喔。\n"
+      + offerLine
+      + "想來的話，" + v.booking + "喊一聲就好。";
+    b = shopLine + "【臨時空檔】" + when + "，" + v.itemText + "有位置。\n\n"
+      + "本來排滿滿，剛剛空出來一格。\n"
+      + "你要是剛好想整理一下，這格就給你啦。\n"
+      + (v.offerText ? "\n" + v.offerText + "\n" : "")
+      + "\n" + v.booking + "，我看到就回你。";
+    c = when + " " + v.itemText + "空一格\n"
+      + (v.offerShort ? v.offerShort + "\n" : "")
+      + "先喊先贏，" + v.booking;
+  } else {
+    a = shopLine + when + "，" + v.itemText + "空檔一位。\n"
+      + offerLine
+      + v.booking + "。";
+    b = shopLine + "【空檔】" + when + " " + v.itemText + "。\n"
+      + (v.offerText ? v.offerText + "\n" : "")
+      + "預約：" + v.booking + "。";
+    c = when + " " + v.itemText + "空檔\n"
+      + (v.offerShort ? v.offerShort + "\n" : "")
+      + v.booking;
+  }
+  return [
+    {title:"第 1 版・限動版", text:a},
+    {title:"第 2 版・貼文版", text:b},
+    {title:"第 3 版・短版", text:c}
+  ];
+}
+function timeJoin(v){
+  /* 自填時間可能已含上午下午，直接接在日期後面 */
+  return v.timeText;
+}
+
+function renderVersions(versions){
+  const box = $("results");
+  box.textContent = "";
+  versions.forEach((ver, i) => {
+    const div = document.createElement("div");
+    div.className = "version";
+    const h = document.createElement("h3");
+    h.textContent = ver.title;
+    const ta = document.createElement("textarea");
+    ta.value = ver.text;
+    ta.readOnly = true;
+    ta.setAttribute("aria-label", ver.title);
+    const row = document.createElement("div");
+    row.className = "btn-row";
+    const btn = document.createElement("button");
+    btn.className = "btn-ghost";
+    btn.type = "button";
+    btn.textContent = "複製這一版";
+    btn.addEventListener("click", () => copyText(ver.text, ver.title + "已複製"));
+    row.appendChild(btn);
+    div.appendChild(h); div.appendChild(ta); div.appendChild(row);
+    box.appendChild(div);
+    void i;
+  });
+}
+
+function wrapText(x, text, cx, y, maxWidth, lineHeight){
+  const chars = Array.from(text);
+  let line = "";
+  let yy = y;
+  chars.forEach(ch => {
+    const test = line + ch;
+    if(x.measureText(test).width > maxWidth && line !== ""){
+      x.fillText(line, cx, yy);
+      yy += lineHeight;
+      line = ch;
+    } else line = test;
+  });
+  if(line) x.fillText(line, cx, yy);
+  return yy + lineHeight;
+}
+
+function drawCard(v){
+  const c = $("shareCard"), x = c.getContext("2d");
+  x.fillStyle = "#F0EEE9"; x.fillRect(0,0,1080,1080);
+  x.fillStyle = "#6B3946"; x.fillRect(0,0,1080,18);
+  x.textAlign = "center";
+  x.fillStyle = "#007B7F"; x.font = "700 44px 'Noto Sans TC',sans-serif";
+  x.fillText(v && v.shop ? v.shop : "美業小店空檔通知", 540, 140);
+  x.fillStyle = "#3D3835"; x.font = "700 64px 'Noto Sans TC',sans-serif";
+  x.fillText("臨時有空檔", 540, 250);
+  x.fillStyle = "#6B3946"; x.font = "900 104px 'Noto Sans TC',sans-serif";
+  const big = v ? v.day + v.timeText : "今天下午";
+  wrapText(x, big, 540, 410, 920, 120);
+  x.fillStyle = "#3D3835"; x.font = "700 72px 'Noto Sans TC',sans-serif";
+  wrapText(x, (v ? v.itemText : "美甲") + " 空檔", 540, 580, 920, 92);
+  x.font = "400 48px 'Noto Sans TC',sans-serif";
+  let y = 690;
+  if(v && v.offerShort) y = wrapText(x, v.offerShort, 540, y, 900, 64);
+  y = wrapText(x, v ? v.booking : "私訊預約", 540, y + 10, 900, 64);
+  x.fillStyle = "#E88A2C"; x.beginPath(); x.arc(540, 880, 14, 0, Math.PI*2); x.fill();
+  x.fillStyle = "#007B7F"; x.font = "700 40px 'Noto Sans TC',sans-serif";
+  x.fillText("空檔救援文案產生器", 540, 950);
+  x.fillStyle = "#6f675f"; x.font = "400 32px 'Noto Sans TC',sans-serif";
+  x.fillText("hourlight-skills.github.io/beauty-ai-skills/tools", 540, 1005);
+}
+
+function generate(){
+  const v = readInputs();
+  lastSummary = v;
+  lastVersions = buildVersions(v);
+  renderVersions(lastVersions);
+  drawCard(v);
+  return v;
+}
+
+function toast(msg){
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2200);
+}
+async function copyText(text, okMsg){
+  if(!text){ toast("還沒有可以複製的內容，先產生一次"); return; }
+  try{ await navigator.clipboard.writeText(text); toast(okMsg); }
+  catch(e){
+    const ta = document.createElement("textarea");
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); toast(okMsg); }
+    catch(_){ toast("複製失敗，請長按文字自己複製"); }
+    ta.remove();
+  }
+}
+
+$("genBtn").addEventListener("click", () => {
+  generate();
+  toast("3 版文案好了，挑一版複製");
+});
+$("sampleBtn").addEventListener("click", () => {
+  setChips("dayChips", "day", "明天");
+  setChips("partChips", "part", "custom");
+  setChips("itemChips", "item", "美睫");
+  setChips("toneChips", "tone", "warm");
+  setChips("offerChips", "offer", "gift");
+  $("customTime").value = "下午 2:30";
+  $("customItem").value = "";
+  $("giftName").value = "眼周保濕小保養";
+  $("trialPrice").value = "";
+  $("shopName").value = "小花美甲工作室（虛構範例）";
+  $("bookingWay").value = "私訊預約";
+  syncWraps();
+  generate();
+  toast("已載入虛構範例，店名與內容都不是真的");
+});
+$("clearBtn").addEventListener("click", () => {
+  setChips("dayChips", "day", "今天");
+  setChips("partChips", "part", "下午");
+  setChips("itemChips", "item", "美甲");
+  setChips("toneChips", "tone", "warm");
+  setChips("offerChips", "offer", "none");
+  ["customTime","customItem","giftName","trialPrice","shopName","bookingWay"]
+    .forEach(id => { $(id).value = ""; });
+  syncWraps();
+  lastVersions = []; lastSummary = null;
+  $("results").textContent = "";
+  const p = document.createElement("p");
+  p.className = "note";
+  p.textContent = "選好上面條件，按「產生 3 版文案」，這裡會出現 3 版。";
+  $("results").appendChild(p);
+  drawCard(null);
+});
+$("copyAllBtn").addEventListener("click", () => {
+  if(!lastVersions.length){ toast("先產生一次"); return; }
+  copyText(lastVersions.map(v => "【" + v.title + "】\n" + v.text).join("\n\n"), "全部 3 版已複製");
+});
+$("copyShareBtn").addEventListener("click", () => {
+  const head = lastSummary
+    ? lastSummary.day + lastSummary.timeText + "有" + lastSummary.itemText + "空檔，文案我用這個工具產生的。\n"
+    : "臨時有空檔，3 版招客人文案直接貼。\n";
+  copyText(head + "你也試試（免費、本機產生）：" + TOOL_URL, "分享文字已複製");
+});
+$("dlBtn").addEventListener("click", () => {
+  const a = document.createElement("a");
+  a.download = "slot-rescue-copy.png";
+  a.href = $("shareCard").toDataURL("image/png");
+  a.click(); toast("圖卡已下載");
+});
+$("shareBtn").addEventListener("click", async () => {
+  if(navigator.share){
+    try{ await navigator.share({title:"空檔救援文案產生器", text:"臨時有空檔，3 版招客人文案直接貼", url:TOOL_URL}); }
+    catch(e){ /* user cancelled */ }
+  } else copyText(TOOL_URL, "工具連結已複製");
+});
+
+syncWraps();
+drawCard(null);
+</script>
+</body>
+</html>
