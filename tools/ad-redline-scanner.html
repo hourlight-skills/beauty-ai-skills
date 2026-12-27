@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>美業廣告紅線掃描器｜貼文發出前先掃一遍</title>
+<meta name="description" content="把廣告文案貼進來，掃描醫療功效宣稱、誇大保證、化粧品常見違規宣稱與價格不實風險詞，附建議改法。全部在你的瀏覽器計算，不上傳任何資料。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="這篇廣告文案，發出去會不會被罰？">
+<meta property="og:description" content="美業廣告紅線掃描器。免費、本機掃描、不上傳資料。">
+<meta property="og:url" content="https://hourlight-skills.github.io/beauty-ai-skills/tools/ad-redline-scanner.html">
+<meta property="og:locale" content="zh_TW">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root{--bg:#F0EEE9;--rose:#6B3946;--teal:#007B7F;--orange:#E88A2C;--ink:#3D3835;--pink:#FFCCCC;--card:#fff;--line:#e3ddd4;--high:#B3261E;--mid:#B25E09;--low:#007B7F}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;font-size:18px;line-height:1.6}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px 64px}
+header{padding:28px 4px 8px}
+.eyebrow{color:var(--teal);font-weight:700;letter-spacing:.08em;font-size:15px}
+h1{color:var(--rose);font-size:clamp(32px,8vw,48px);line-height:1.2;margin:8px 0}
+.sub{font-size:19px;margin:0 0 6px}
+.note{font-size:15px;color:#6f675f}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;margin:18px 0;box-shadow:0 6px 24px rgba(107,57,70,.06)}
+h2{color:var(--rose);font-size:26px;margin:0 0 14px}
+label{display:block;font-weight:700;margin:14px 0 6px}
+textarea{width:100%;font:inherit;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);min-height:200px;resize:vertical}
+textarea.small{min-height:150px}
+button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:14px 22px;cursor:pointer;min-height:52px}
+.btn-main{background:var(--teal);color:#fff;width:100%;font-size:20px;margin-top:16px}
+.btn-ghost{background:#fff;color:var(--rose);border:1.5px solid var(--rose)}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.btn-row button{flex:1;min-width:150px}
+.big{text-align:center;padding:8px 0 2px}
+.big .cap{font-size:17px;color:#6f675f}
+.big .num{font-size:clamp(40px,11vw,64px);font-weight:900;line-height:1.15}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:16px}
+.stat{background:var(--bg);border-radius:14px;padding:14px 8px;text-align:center}
+.stat b{display:block;font-size:26px;color:var(--rose)}
+.stat span{font-size:14px;color:#6f675f}
+.verdict{margin-top:16px;background:#fdf3f3;border-left:6px solid var(--orange);border-radius:10px;padding:14px 16px;font-size:18px}
+.preview{white-space:pre-wrap;word-break:break-word;background:var(--bg);border-radius:14px;padding:16px;font-size:17px}
+mark{border-radius:4px;padding:0 2px;color:inherit}
+mark.lv-high{background:#f6c9c6}
+mark.lv-mid{background:#fbe3b8}
+.hit{border:1px solid var(--line);border-left:6px solid var(--mid);border-radius:12px;padding:14px 16px;margin:12px 0}
+.hit.lv-high{border-left-color:var(--high)}
+.hit .term{font-size:21px;font-weight:900;color:var(--rose)}
+.tag{display:inline-block;font-size:14px;font-weight:700;border-radius:999px;padding:2px 12px;margin-left:8px;vertical-align:2px;background:var(--bg);color:var(--rose)}
+.tag.high{background:#f6c9c6;color:var(--high)}
+.tag.mid{background:#fbe3b8;color:var(--mid)}
+.hit p{margin:6px 0}
+.hit .fix{color:var(--teal);font-weight:700}
+canvas{width:100%;height:auto;border-radius:16px;border:1px solid var(--line);display:block}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(80px);background:var(--rose);color:#fff;padding:12px 22px;border-radius:999px;font-weight:700;transition:transform .25s;z-index:9;max-width:92vw;text-align:center}
+.toast.show{transform:translateX(-50%) translateY(0)}
+footer{font-size:15px;color:#6f675f;padding:8px 4px}
+footer a{color:var(--teal)}
+@media(max-width:560px){.grid{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="eyebrow">美業小店免費工具</div>
+  <h1>這篇廣告文案<br>發出去會不會被罰？</h1>
+  <p class="sub">美業廣告紅線掃描器</p>
+  <p class="note">全部在你的手機或電腦裡掃描，不上傳、不登入、不收集客人資料。文案裡若有客人姓名或電話，請先換掉再貼進來。下方範例是虛構的，店名與內容都不是真的。</p>
+</header>
+
+<section class="card" aria-label="貼上文案掃描">
+  <h2>① 貼上要發的文案</h2>
+  <label for="copyIn">廣告文案（貼文、價目表、官網、私訊回覆都算）</label>
+  <textarea id="copyIn" maxlength="20000" placeholder="把文案貼在這裡，再按下面那顆按鈕。"></textarea>
+  <p class="note"><span id="charCount">0</span> 字。掃描四類：醫療功效宣稱、誇大保證、化粧品常見違規宣稱、價格不實風險。</p>
+  <button class="btn-main" id="scanBtn" type="button">開始掃描</button>
+  <div class="btn-row">
+    <button class="btn-ghost" id="sampleBtn" type="button">載入虛構範例</button>
+    <button class="btn-ghost" id="clearBtn" type="button">清空</button>
+  </div>
+</section>
+
+<section class="card" aria-label="掃描結果">
+  <h2>② 掃描結果</h2>
+  <div class="big" aria-live="polite">
+    <div class="cap">風險等級</div>
+    <div class="num" id="riskLevel">尚未掃描</div>
+  </div>
+  <div class="grid">
+    <div class="stat"><b id="cntMedical">–</b><span>醫療功效宣稱</span></div>
+    <div class="stat"><b id="cntExaggerate">–</b><span>誇大保證</span></div>
+    <div class="stat"><b id="cntCosmetic">–</b><span>化粧品常見違規宣稱</span></div>
+    <div class="stat"><b id="cntPrice">–</b><span>價格不實風險</span></div>
+  </div>
+  <div class="verdict" id="verdict">貼上文案、按「開始掃描」，這裡會告訴你先改哪裡。</div>
+
+  <label>命中位置（粉紅是高風險，黃色是中風險）</label>
+  <div class="preview" id="preview">還沒有內容。</div>
+
+  <label>命中清單與建議改法</label>
+  <div id="hitList"><p class="note">掃描後，每一處命中會列在這裡，附為什麼危險、可以改成什麼。</p></div>
+
+  <label for="rewriteOut">改寫草稿（自動換掉命中詞，請自己再順一遍語氣）</label>
+  <textarea class="small" id="rewriteOut" readonly></textarea>
+  <div class="btn-row">
+    <button class="btn-ghost" id="copyResultBtn" type="button">複製掃描結果</button>
+    <button class="btn-ghost" id="copyRewriteBtn" type="button">複製改寫草稿</button>
+  </div>
+  <p class="note">提醒：這是發文前的自我檢查，不是法律意見。沒掃到不代表一定沒問題，主管機關看的是整句、整篇的意思；拿不準的句子，請問縣市衛生局或律師。賣產品主要看化粧品相關規定，宣傳服務還要留意醫療廣告的界線，兩邊規定不同。</p>
+</section>
+
+<section class="card" aria-label="分享圖卡">
+  <h2>③ 做一張圖，提醒同行先掃再發</h2>
+  <canvas id="shareCard" width="1080" height="1080" aria-label="分享圖卡預覽"></canvas>
+  <div class="btn-row">
+    <button class="btn-ghost" id="dlBtn" type="button">下載圖卡</button>
+    <button class="btn-ghost" id="copyShareBtn" type="button">複製分享文字</button>
+    <button class="btn-ghost" id="shareBtn" type="button">分享這個工具</button>
+  </div>
+</section>
+
+<footer>
+  <p>免費開源小工具，由馥靈之鑰 Hour Light 整理分享。更多美業小工具：<a href="https://hourlight-skills.github.io/beauty-ai-skills/tools/">hourlight-skills.github.io/beauty-ai-skills/tools</a></p>
+  <p>自保方向：描述外觀與感受，不承諾身體的生理改變；價格寫清楚條件與期間，不寫沒依據的比較。</p>
+</footer>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+
+/* ===== 掃描詞表區（以下詞彙是被掃描的對象，僅供比對，不代表可以使用） =====
+   分類：medical 醫療功效宣稱 / exaggerate 誇大保證 /
+         cosmetic 化粧品常見違規宣稱 / price 價格不實風險
+   level：high 高風險 / mid 中風險（要看整句上下文）
+   fix：建議改法說明；replace：改寫草稿自動代入的說法 */
+const RULES = [
+  /* --- 醫療功效宣稱 --- */
+  {t:"治癒",c:"medical",lv:"high",why:"宣稱能處理疾病，化粧品與美容服務都不能這樣寫。",fix:"改描述外觀與感受，例如「幫助肌膚看起來清爽」。",r:"幫助肌膚看起來清爽"},
+  {t:"治療",c:"medical",lv:"high",why:"涉及醫療行為的宣稱，非醫療機構使用風險很高。",fix:"改成保養與感受的描述。",r:"保養"},
+  {t:"根治",c:"medical",lv:"high",why:"宣稱能徹底處理疾病，屬於醫療功效宣稱。",fix:"拿掉，改講日常保養習慣。",r:"日常保養"},
+  {t:"療效",c:"medical",lv:"high",why:"直接宣稱功效，化粧品廣告不能這樣寫。",fix:"改講使用感受與外觀變化。",r:"使用感受"},
+  {t:"消炎",c:"medical",lv:"high",why:"衛生局常抓的詞，屬於醫療功效宣稱。",fix:"改成「幫助肌膚舒緩、看起來平穩」。",r:"幫助肌膚舒緩"},
+  {t:"消腫",c:"medical",lv:"high",why:"宣稱生理改變，屬於醫療功效宣稱。",fix:"改成「按摩後感覺放鬆」。",r:"按摩後感覺放鬆"},
+  {t:"抗發炎",c:"medical",lv:"high",why:"宣稱生理改變，屬於醫療功效宣稱。",fix:"改成「幫助肌膚舒緩」。",r:"幫助肌膚舒緩"},
+  {t:"殺菌",c:"medical",lv:"high",why:"屬於醫療功效宣稱，衛生局查核常見。",fix:"改成「幫助清潔、維持清爽」。",r:"幫助清潔"},
+  {t:"排毒",c:"medical",lv:"high",why:"宣稱能排出體內物質，屬於醫療功效宣稱。",fix:"改成「放鬆、幫助循環感的按摩體驗」也要小心，建議只講放鬆。",r:"放鬆體驗"},
+  {t:"解毒",c:"medical",lv:"high",why:"宣稱能處理體內毒素，屬於醫療功效宣稱。",fix:"拿掉，改講清潔與清爽感。",r:"清爽感"},
+  {t:"生髮",c:"medical",lv:"high",why:"衛生局常抓的詞，宣稱能長出頭髮屬於醫療功效。",fix:"改成「幫助頭皮清爽、維持髮絲外觀」。",r:"幫助頭皮清爽"},
+  {t:"育毛",c:"medical",lv:"high",why:"宣稱能促進毛髮生長，屬於醫療功效宣稱。",fix:"改成「維持頭皮與髮絲的健康外觀」。",r:"維持髮絲外觀"},
+  {t:"止痛",c:"medical",lv:"high",why:"宣稱能處理疼痛，屬於醫療功效宣稱。",fix:"改成「按摩放鬆、舒緩緊繃感」。",r:"舒緩緊繃感"},
+  {t:"除疤",c:"medical",lv:"high",why:"宣稱能去除疤痕，屬於醫療功效宣稱。",fix:"改成「修飾外觀」。",r:"修飾外觀"},
+  {t:"祛疤",c:"medical",lv:"high",why:"宣稱能去除疤痕，屬於醫療功效宣稱。",fix:"改成「修飾外觀」。",r:"修飾外觀"},
+  {t:"溶脂",c:"medical",lv:"high",why:"宣稱能溶解脂肪，屬於醫療行為與功效宣稱。",fix:"改成「按摩放鬆、修飾線條」。",r:"修飾線條"},
+  {t:"消脂",c:"medical",lv:"high",why:"宣稱能消除脂肪，屬於醫療功效宣稱。",fix:"改成「按摩放鬆、修飾線條」。",r:"修飾線條"},
+  {t:"燃脂",c:"medical",lv:"high",why:"宣稱能燃燒脂肪，屬於虛偽誇大或醫療功效宣稱。",fix:"改成「按摩放鬆、修飾線條」。",r:"修飾線條"},
+  {t:"瘦身",c:"medical",lv:"high",why:"化粧品與美容服務宣稱瘦身，常見違規類型。",fix:"改成「按摩放鬆、修飾線條」。",r:"修飾線條"},
+  {t:"減肥",c:"medical",lv:"high",why:"宣稱能減少體重，屬於誇大或醫療功效宣稱。",fix:"改講飲食與運動習慣，不承諾體重變化。",r:"調整生活習慣"},
+  {t:"減重",c:"medical",lv:"high",why:"宣稱能減少體重，屬於誇大或醫療功效宣稱。",fix:"改講飲食與運動習慣，不承諾體重變化。",r:"調整生活習慣"},
+  {t:"促進血液循環",c:"medical",lv:"high",why:"宣稱生理改變，服務廣告寫這句風險高。",fix:"改成「按摩後感覺放鬆、溫暖」。",r:"按摩後感覺放鬆"},
+  {t:"促進淋巴循環",c:"medical",lv:"high",why:"宣稱生理改變，服務廣告寫這句風險高。",fix:"改成「按摩放鬆體驗」。",r:"按摩放鬆體驗"},
+  {t:"細胞再生",c:"medical",lv:"high",why:"宣稱細胞層級的改變，衛生局常抓。",fix:"改成「幫助肌膚看起來有光澤」。",r:"幫助肌膚看起來有光澤"},
+  {t:"膠原蛋白增生",c:"medical",lv:"high",why:"衛生局查核第一名的宣稱類型，屬於醫療功效。",fix:"改成「幫助肌膚維持彈潤外觀」。",r:"幫助肌膚維持彈潤外觀"},
+  {t:"消除黑色素",c:"medical",lv:"high",why:"宣稱改變色素生成，屬於醫療功效宣稱。",fix:"改成「幫助提亮、修飾暗沉」。",r:"幫助提亮"},
+  {t:"去除黑色素",c:"medical",lv:"high",why:"宣稱改變色素生成，屬於醫療功效宣稱。",fix:"改成「幫助提亮、修飾暗沉」。",r:"幫助提亮"},
+  {t:"調理荷爾蒙",c:"medical",lv:"high",why:"宣稱影響內分泌，屬於醫療功效宣稱。",fix:"拿掉，改講放鬆與作息。",r:"放鬆與作息"},
+  {t:"改善失眠",c:"medical",lv:"high",why:"宣稱能處理睡眠問題，屬於醫療功效宣稱。",fix:"改成「睡前放鬆儀式」。",r:"睡前放鬆儀式"},
+  {t:"醫美級",c:"medical",lv:"high",why:"影射醫療美容效果，化粧品與服務廣告都危險。",fix:"改成「沙龍級保養體驗」。",r:"沙龍級保養體驗"},
+  {t:"藥用級",c:"medical",lv:"high",why:"影射藥品效果，屬於誇大宣稱。",fix:"改成「深層保養」。",r:"深層保養"},
+  {t:"醫療級",c:"medical",lv:"high",why:"影射醫療效果，非醫療機構使用風險高。",fix:"改成「專業沙龍保養」。",r:"專業沙龍保養"},
+  {t:"美白針",c:"medical",lv:"high",why:"注射屬於醫療行為，美容業不能宣傳或執行。",fix:"整段拿掉，不要替診所宣傳。",r:"保養課程"},
+  {t:"注射",c:"medical",lv:"high",why:"注射屬於醫療行為，美容業不能宣傳或執行。",fix:"整段拿掉，不要替診所宣傳。",r:"保養課程"},
+  {t:"麻醉",c:"medical",lv:"high",why:"涉及醫療行為，美容業廣告出現這詞風險高。",fix:"整段拿掉；紋繡等服務請先問衛生局怎麼寫。",r:"舒適體驗"},
+  {t:"雷射",c:"medical",lv:"high",why:"雷射屬於醫療行為，非醫療機構宣傳風險高。",fix:"整段拿掉，不要替診所宣傳。",r:"保養課程"},
+
+  /* --- 誇大保證 --- */
+  {t:"保證有效",c:"exaggerate",lv:"high",why:"對效果下保證，屬於誇大承諾。",fix:"改講多數客人的感受，不下保證。",r:"多數客人覺得有感"},
+  {t:"保證",c:"exaggerate",lv:"mid",why:"要看保證的是什麼；保證效果、保證結果都危險，保證退費也要寫清條件。",fix:"改成具體條件說明，或拿掉。",r:"我們會盡力"},
+  {t:"百分百",c:"exaggerate",lv:"high",why:"絕對化宣稱，屬於誇大。",fix:"改成「多數客人」。",r:"多數客人"},
+  {t:"100%",c:"exaggerate",lv:"high",why:"絕對化數字宣稱，屬於誇大。",fix:"改成「多數客人」。",r:"多數客人"},
+  {t:"100％",c:"exaggerate",lv:"high",why:"絕對化數字宣稱，屬於誇大。",fix:"改成「多數客人」。",r:"多數客人"},
+  {t:"第一名",c:"exaggerate",lv:"high",why:"排名宣稱要有客觀依據，沒依據就是誇大。",fix:"改講自己的特色，不比排名。",r:"深受客人喜愛"},
+  {t:"第一",c:"exaggerate",lv:"mid",why:"要看上下文；「全台第一」這類排名宣稱要有依據，「第一次來」沒問題。",fix:"排名用法改講特色；序數用法可保留。",r:"深受喜愛"},
+  {t:"最有效",c:"exaggerate",lv:"high",why:"最高級宣稱要有依據，屬於誇大。",fix:"改成「適合你的保養方式」。",r:"適合你的保養方式"},
+  {t:"永久",c:"exaggerate",lv:"high",why:"宣稱效果永久，屬於誇大承諾。",fix:"改成「維持一段時間，依個人狀況不同」。",r:"維持一段時間"},
+  {t:"終身",c:"exaggerate",lv:"high",why:"宣稱效果或服務終身，條件沒寫清很容易出事。",fix:"寫清期限與條件，或拿掉。",r:"長期"},
+  {t:"立即見效",c:"exaggerate",lv:"high",why:"承諾立刻有效果，屬於誇大。",fix:"改成「做完當下感覺清爽」。",r:"做完當下感覺清爽"},
+  {t:"馬上見效",c:"exaggerate",lv:"high",why:"承諾立刻有效果，屬於誇大。",fix:"改成「做完當下感覺清爽」。",r:"做完當下感覺清爽"},
+  {t:"一次見效",c:"exaggerate",lv:"high",why:"承諾一次就有效果，屬於誇大。",fix:"改成「一次體驗，先感受看看」。",r:"一次體驗"},
+  {t:"零風險",c:"exaggerate",lv:"high",why:"宣稱完全沒有風險，屬於誇大。",fix:"改講注意事項與適不適合。",r:"先了解適不適合你"},
+  {t:"無副作用",c:"exaggerate",lv:"high",why:"宣稱完全沒有不良反應，屬於誇大。",fix:"改講成分與使用注意事項。",r:"成分溫和，敏感肌先試用"},
+  {t:"完全不痛",c:"exaggerate",lv:"mid",why:"感受因人而異，寫死容易變成爭議。",fix:"改成「多數客人覺得可以接受」。",r:"多數客人覺得可以接受"},
+  {t:"永不復發",c:"exaggerate",lv:"high",why:"承諾問題永遠不再出現，屬於醫療功效加保證。",fix:"拿掉，改講日常保養。",r:"日常保養"},
+  {t:"不復發",c:"exaggerate",lv:"high",why:"承諾問題不再出現，屬於醫療功效加保證。",fix:"拿掉，改講日常保養。",r:"日常保養"},
+  {t:"絕對",c:"exaggerate",lv:"mid",why:"絕對化用語，要看後面接什麼；接效果就危險。",fix:"改成「多數情況下」。",r:"多數情況下"},
+  {t:"一定有效",c:"exaggerate",lv:"high",why:"對效果下保證，屬於誇大承諾。",fix:"改講客人的真實感受，不下保證。",r:"多數客人覺得有感"},
+  {t:"包你滿意",c:"exaggerate",lv:"mid",why:"滿意保證要寫清條件，沒寫清容易變爭議。",fix:"寫清不滿意時怎麼處理。",r:"有問題歡迎回來調整"},
+  {t:"無效退費",c:"exaggerate",lv:"mid",why:"退費承諾要寫清認定方式與期限，沒寫清容易出事。",fix:"補上條件、期限與申請方式。",r:"退費條件請見說明"},
+
+  /* --- 化粧品常見違規宣稱 --- */
+  {t:"淡斑",c:"cosmetic",lv:"high",why:"宣稱能處理斑點，化粧品廣告常見違規。",fix:"改成「幫助提亮、修飾暗沉」。",r:"幫助提亮"},
+  {t:"祛斑",c:"cosmetic",lv:"high",why:"宣稱能去除斑點，屬於醫療功效宣稱。",fix:"改成「修飾暗沉、提亮膚色外觀」。",r:"修飾暗沉"},
+  {t:"美白",c:"cosmetic",lv:"mid",why:"要看產品類別與核准宣稱範圍；一般保養品亂寫美白容易違規。",fix:"確認產品可宣稱範圍，或改成「提亮、修飾暗沉」。",r:"提亮"},
+  {t:"抗老",c:"cosmetic",lv:"mid",why:"要看整句；接上生理改變或時間保證就危險。",fix:"改成「幫助維持肌膚彈潤外觀」。",r:"幫助維持肌膚彈潤外觀"},
+  {t:"逆齡",c:"cosmetic",lv:"high",why:"宣稱能逆轉年齡，屬於誇大。",fix:"改成「看起來更有精神」。",r:"看起來更有精神"},
+  {t:"回春",c:"cosmetic",lv:"high",why:"宣稱能回復年輕，屬於誇大。",fix:"改成「看起來更有精神」。",r:"看起來更有精神"},
+  {t:"去皺",c:"cosmetic",lv:"high",why:"宣稱能去除皺紋，屬於誇大或醫療功效宣稱。",fix:"改成「修飾細紋外觀」。",r:"修飾細紋外觀"},
+  {t:"除皺",c:"cosmetic",lv:"high",why:"宣稱能去除皺紋，屬於誇大或醫療功效宣稱。",fix:"改成「修飾細紋外觀」。",r:"修飾細紋外觀"},
+  {t:"撫平皺紋",c:"cosmetic",lv:"mid",why:"要看整句與產品類別，加上時間或保證就變承諾。",fix:"改成「修飾細紋外觀」。",r:"修飾細紋外觀"},
+  {t:"淡化細紋",c:"cosmetic",lv:"mid",why:"部分化粧品類別通常可寫，但要依產品與整句核對；加上天數就變承諾。",fix:"保留前先確認產品可宣稱範圍，拿掉時間承諾。",r:"修飾細紋外觀"},
+  {t:"拉提",c:"cosmetic",lv:"mid",why:"要看整句；宣稱改變臉部結構就危險，講按摩感受相對安全。",fix:"改成「按摩後感覺緊緻」。",r:"按摩後感覺緊緻"},
+  {t:"緊緻",c:"cosmetic",lv:"mid",why:"要看整句；講外觀與感受通常可，承諾結構改變就危險。",fix:"改成「幫助肌膚看起來緊緻」。",r:"幫助肌膚看起來緊緻"},
+  {t:"修復",c:"cosmetic",lv:"mid",why:"要看接什麼；修復受損細胞危險，修復乾燥外觀相對安全。",fix:"改成「滋潤乾燥肌膚」。",r:"滋潤乾燥肌膚"},
+  {t:"活化細胞",c:"cosmetic",lv:"high",why:"宣稱細胞層級改變，屬於醫療功效宣稱。",fix:"改成「幫助肌膚看起來有光澤」。",r:"幫助肌膚看起來有光澤"},
+  {t:"縮小毛孔",c:"cosmetic",lv:"mid",why:"宣稱改變毛孔大小，要看產品與整句；講修飾外觀相對安全。",fix:"改成「修飾毛孔外觀」。",r:"修飾毛孔外觀"},
+  {t:"去黑頭",c:"cosmetic",lv:"mid",why:"要看整句；承諾完全去除就變誇大。",fix:"改成「幫助清潔毛孔髒污」。",r:"幫助清潔毛孔髒污"},
+  {t:"祛痘",c:"cosmetic",lv:"high",why:"宣稱能處理痘痘，屬於醫療功效宣稱。",fix:"改成「幫助肌膚清爽、修飾粉刺外觀」。",r:"幫助肌膚清爽"},
+  {t:"抗痘",c:"cosmetic",lv:"mid",why:"要看產品類別與整句，接上處理痘痘的說法就危險。",fix:"改成「幫助肌膚維持清爽」。",r:"幫助肌膚維持清爽"},
+  {t:"淡化痘疤",c:"cosmetic",lv:"high",why:"宣稱能處理疤痕，屬於醫療功效宣稱。",fix:"改成「修飾膚色不均的外觀」。",r:"修飾膚色不均的外觀"},
+  {t:"豐胸",c:"cosmetic",lv:"high",why:"宣稱改變身體部位大小，屬於誇大或醫療功效宣稱。",fix:"整段拿掉。",r:"保養體驗"},
+  {t:"科學證明",c:"cosmetic",lv:"mid",why:"沒有出處的研究宣稱，屬於誇大；有研究也要能提出依據。",fix:"附上出處，或改講使用感受。",r:"多數使用者覺得"},
+  {t:"研究證實",c:"cosmetic",lv:"mid",why:"沒有出處的研究宣稱，屬於誇大；有研究也要能提出依據。",fix:"附上出處，或改講使用感受。",r:"多數使用者覺得"},
+  {t:"臨床證實",c:"cosmetic",lv:"high",why:"宣稱有臨床依據，提不出來就是誇大。",fix:"附上出處，或拿掉。",r:"多數使用者覺得"},
+  {t:"醫師推薦",c:"cosmetic",lv:"mid",why:"借專業人員名義推薦，要有真實依據與同意。",fix:"沒有依據就拿掉，改講客人感受。",r:"客人推薦"},
+  {t:"專家推薦",c:"cosmetic",lv:"mid",why:"借專業名義推薦，要有真實依據。",fix:"沒有依據就拿掉，改講客人感受。",r:"客人推薦"},
+
+  /* --- 價格不實風險 --- */
+  {t:"原價",c:"price",lv:"mid",why:"原價要有真實販售紀錄，沒賣過那個價就是價格不實。",fix:"確認原價真的賣過，並寫清活動期間。",r:"平日價"},
+  {t:"市價",c:"price",lv:"mid",why:"市價比較要有依據，隨便寫容易被認定不實。",fix:"寫清比較來源，或拿掉比較。",r:"建議售價"},
+  {t:"全台最低",c:"price",lv:"high",why:"最低價宣稱要有依據，查不到就是不實。",fix:"改講自己的價格與內容。",r:"價格親切"},
+  {t:"全網最低",c:"price",lv:"high",why:"最低價宣稱要有依據，查不到就是不實。",fix:"改講自己的價格與內容。",r:"價格親切"},
+  {t:"史上最低",c:"price",lv:"high",why:"最低價宣稱要有依據，查不到就是不實。",fix:"改成「本季優惠價」，並寫清期間。",r:"本季優惠價"},
+  {t:"最低價",c:"price",lv:"mid",why:"最低價宣稱要有依據，沒依據就拿掉。",fix:"改講自己的價格與內容。",r:"優惠價"},
+  {t:"最便宜",c:"price",lv:"high",why:"最高級價格宣稱要有依據，屬於誇大。",fix:"改成「價格親切」。",r:"價格親切"},
+  {t:"破盤價",c:"price",lv:"mid",why:"暗示低於成本，要有依據；也容易讓客人懷疑品質。",fix:"改成「優惠價」，寫清期間與條件。",r:"優惠價"},
+  {t:"跳樓價",c:"price",lv:"mid",why:"暗示不計成本出清，要有依據。",fix:"改成「優惠價」，寫清期間與條件。",r:"優惠價"},
+  {t:"清倉價",c:"price",lv:"mid",why:"清倉要有真實出清事實，長期掛清倉容易被認定不實。",fix:"寫清出清原因與期間。",r:"優惠價"},
+  {t:"限時特價",c:"price",lv:"mid",why:"限時要寫清起訖日期，長期掛限時容易被認定不實。",fix:"補上活動期間。",r:"優惠期間內"},
+  {t:"最後一天",c:"price",lv:"mid",why:"不是真的最後一天，就是不實宣稱。",fix:"寫真實截止日期。",r:"活動至截止日"},
+  {t:"錯過不再",c:"price",lv:"mid",why:"之後還會再辦同樣活動，就是不實宣稱。",fix:"寫真實截止日期與條件。",r:"活動期間內"},
+  {t:"限量",c:"price",lv:"mid",why:"限量要寫清數量，沒有限量事實就不要寫。",fix:"補上真實數量，或拿掉。",r:"數量有限，售完為止"},
+  {t:"僅剩",c:"price",lv:"mid",why:"剩餘數量要真實，隨便寫就是不實。",fix:"寫真實數量，或拿掉。",r:"名額有限"},
+  {t:"買一送一",c:"price",lv:"mid",why:"要寫清贈送內容、條件與期間，沒寫清容易變爭議。",fix:"補上贈品內容與活動條件。",r:"加贈活動（條件見說明）"},
+  {t:"免費送",c:"price",lv:"mid",why:"免費贈送要寫清條件，有消費門檻就要講明。",fix:"補上領取條件。",r:"符合條件可領取"},
+  {t:"免費贈送",c:"price",lv:"mid",why:"免費贈送要寫清條件，有消費門檻就要講明。",fix:"補上領取條件。",r:"符合條件可領取"},
+  {t:"不用錢",c:"price",lv:"mid",why:"真的不用錢才可以這樣寫，有條件就要講明。",fix:"寫清條件，或改講實際價格。",r:"優惠價"},
+  {t:"0元",c:"price",lv:"mid",why:"真的不用付費才可以這樣寫，有條件就要講明。",fix:"寫清條件，或改講實際價格。",r:"優惠價"},
+  {t:"零元",c:"price",lv:"mid",why:"真的不用付費才可以這樣寫，有條件就要講明。",fix:"寫清條件，或改講實際價格。",r:"優惠價"},
+  {t:"下殺",c:"price",lv:"mid",why:"折扣幅度要有真實原價當依據。",fix:"寫清原價依據與活動期間。",r:"優惠"},
+  {t:"狂降",c:"price",lv:"mid",why:"降價宣稱要有真實原價當依據。",fix:"寫清原價依據與活動期間。",r:"優惠"}
+];
+
+/* 型態比對（掃描對象，同上說明）：天數承諾、百分比、只要加金額 */
+const PATTERNS = [
+  {re:/[0-9一二三四五六七八九十]+\s*天\s*(見效|有感|改善|變白|變瘦)/g,c:"exaggerate",lv:"high",why:"用天數承諾效果，屬於誇大承諾。",fix:"拿掉天數，改講使用感受。",r:"使用後感覺"},
+  {re:/\d+(?:\.\d+)?\s*[%％]/g,c:"exaggerate",lv:"mid",why:"百分比宣稱要有依據；折扣百分比也要有真實原價。",fix:"附上依據，或改成文字描述。",r:"多數"},
+  {re:/只要\s*(?:NT\$|\$)?\s*[\d,]+\s*元?/g,c:"price",lv:"mid",why:"低價訴求要寫清包含什麼、有沒有加購或條件。",fix:"補上包含內容與條件。",r:"優惠價，內容見說明"}
+];
+/* ===== 掃描詞表區結束 ===== */
+
+const CAT_LABEL = {medical:"醫療功效宣稱",exaggerate:"誇大保證",cosmetic:"化粧品常見違規宣稱",price:"價格不實風險"};
+const SAMPLE = "【小花美甲工作室・虛構範例，以下是故意寫錯的示範文案】\n"
+  + "新客限定！醫美級深層保養，原價 3,600 元，限時特價只要 999 元，全台最低，錯過不再！\n"
+  + "保證有效，百分百淡斑、消炎、排毒，一次見效，永久美白，膠原蛋白增生，根治粉刺！\n"
+  + "三天見效，買一送一，免費送面膜，僅剩 3 個名額，快來預約。";
+
+let last = null;
+
+function scan(text){
+  const spans = [];
+  const occupied = new Array(text.length).fill(false);
+  function tryAdd(start, end, rule, shown){
+    for(let i = start; i < end; i++) if(occupied[i]) return;
+    for(let i = start; i < end; i++) occupied[i] = true;
+    spans.push({start, end, shown, c:rule.c, lv:rule.lv, why:rule.why, fix:rule.fix, r:rule.r});
+  }
+  /* 長詞先比對，避免短詞搶先占位 */
+  const sorted = RULES.slice().sort((a,b) => b.t.length - a.t.length);
+  sorted.forEach(rule => {
+    let idx = 0;
+    while(true){
+      const found = text.indexOf(rule.t, idx);
+      if(found === -1) break;
+      tryAdd(found, found + rule.t.length, rule, rule.t);
+      idx = found + rule.t.length;
+    }
+  });
+  PATTERNS.forEach(p => {
+    p.re.lastIndex = 0;
+    let m;
+    while((m = p.re.exec(text)) !== null){
+      tryAdd(m.index, m.index + m[0].length, p, m[0]);
+      if(m[0].length === 0) p.re.lastIndex++;
+    }
+  });
+  spans.sort((a,b) => a.start - b.start);
+  return spans;
+}
+
+function riskOf(spans){
+  const high = spans.filter(s => s.lv === "high").length;
+  const mid = spans.length - high;
+  const medicalHigh = spans.filter(s => s.c === "medical" && s.lv === "high").length;
+  if(spans.length === 0) return {label:"未掃到紅線詞", color:"var(--teal)", high, mid};
+  if(medicalHigh >= 1 || high >= 3) return {label:"高風險，先別發", color:"var(--high)", high, mid};
+  if(high >= 1 || mid >= 3) return {label:"中風險，改完再發", color:"var(--mid)", high, mid};
+  return {label:"低風險，看上下文", color:"var(--teal)", high, mid};
+}
+
+function render(text, spans, risk){
+  const counts = {medical:0, exaggerate:0, cosmetic:0, price:0};
+  spans.forEach(s => counts[s.c]++);
+  $("cntMedical").textContent = counts.medical + " 處";
+  $("cntExaggerate").textContent = counts.exaggerate + " 處";
+  $("cntCosmetic").textContent = counts.cosmetic + " 處";
+  $("cntPrice").textContent = counts.price + " 處";
+  const rl = $("riskLevel");
+  rl.textContent = risk.label;
+  rl.style.color = risk.color;
+
+  let v;
+  if(text.trim() === "") v = "還沒有文案。貼上來，或先載入虛構範例看看掃描長什麼樣。";
+  else if(spans.length === 0) v = "這篇沒有掃到紅線詞。還是提醒一句：主管機關看整句意思，沒掃到不代表一定沒問題，發出前自己再讀一遍。";
+  else if(risk.label.indexOf("高風險") === 0) v = "掃到 " + spans.length + " 處（高風險 " + risk.high + " 處、中風險 " + risk.mid + " 處）。先處理粉紅色那些，改完再掃一次。";
+  else if(risk.label.indexOf("中風險") === 0) v = "掃到 " + spans.length + " 處（高風險 " + risk.high + " 處、中風險 " + risk.mid + " 處）。照下面建議改一改，再掃一次確認。";
+  else v = "掃到 " + spans.length + " 處中風險詞，多半要看整句上下文。確認沒有承諾效果或價格不實，就可以發。";
+  $("verdict").textContent = v;
+
+  /* 命中位置：用 textContent 與 mark 節點組裝，不把使用者文字塞進 HTML */
+  const pv = $("preview");
+  pv.textContent = "";
+  if(text.trim() === ""){ pv.textContent = "還沒有內容。"; }
+  else{
+    let pos = 0;
+    spans.forEach(s => {
+      if(s.start > pos) pv.appendChild(document.createTextNode(text.slice(pos, s.start)));
+      const mk = document.createElement("mark");
+      mk.className = "lv-" + s.lv;
+      mk.textContent = text.slice(s.start, s.end);
+      pv.appendChild(mk);
+      pos = s.end;
+    });
+    if(pos < text.length) pv.appendChild(document.createTextNode(text.slice(pos)));
+  }
+
+  const list = $("hitList");
+  list.textContent = "";
+  if(spans.length === 0){
+    const p = document.createElement("p");
+    p.className = "note";
+    p.textContent = text.trim() === "" ? "掃描後，每一處命中會列在這裡。" : "沒有命中。";
+    list.appendChild(p);
+  } else {
+    /* 相同詞彙合併顯示，附出現次數 */
+    const grouped = new Map();
+    spans.forEach(s => {
+      const key = s.shown + "|" + s.c;
+      if(grouped.has(key)) grouped.get(key).n++;
+      else grouped.set(key, Object.assign({n:1}, s));
+    });
+    grouped.forEach(g => {
+      const div = document.createElement("div");
+      div.className = "hit lv-" + g.lv;
+      const head = document.createElement("p");
+      const term = document.createElement("span");
+      term.className = "term";
+      term.textContent = "「" + g.shown + "」" + (g.n > 1 ? " × " + g.n : "");
+      const tag = document.createElement("span");
+      tag.className = "tag " + g.lv;
+      tag.textContent = CAT_LABEL[g.c] + "・" + (g.lv === "high" ? "高風險" : "中風險");
+      head.appendChild(term); head.appendChild(tag);
+      const why = document.createElement("p");
+      why.textContent = "為什麼危險：" + g.why;
+      const fix = document.createElement("p");
+      fix.className = "fix";
+      fix.textContent = "建議改法：" + g.fix;
+      div.appendChild(head); div.appendChild(why); div.appendChild(fix);
+      list.appendChild(div);
+    });
+  }
+
+  /* 改寫草稿：由後往前代入，避免位置跑掉 */
+  let rewrite = text;
+  spans.slice().reverse().forEach(s => {
+    rewrite = rewrite.slice(0, s.start) + s.r + rewrite.slice(s.end);
+  });
+  $("rewriteOut").value = text.trim() === "" ? "" : rewrite;
+}
+
+function drawCard(risk, total){
+  const c = $("shareCard"), x = c.getContext("2d");
+  x.fillStyle = "#F0EEE9"; x.fillRect(0,0,1080,1080);
+  x.fillStyle = "#6B3946"; x.fillRect(0,0,1080,18);
+  x.textAlign = "center";
+  x.fillStyle = "#007B7F"; x.font = "700 44px 'Noto Sans TC',sans-serif";
+  x.fillText("美業小店免費工具", 540, 150);
+  x.fillStyle = "#3D3835"; x.font = "700 62px 'Noto Sans TC',sans-serif";
+  x.fillText("廣告文案發出前", 540, 270);
+  x.fillText("先掃一遍紅線詞", 540, 360);
+  x.fillStyle = "#6B3946"; x.font = "900 120px 'Noto Sans TC',sans-serif";
+  x.fillText(total === null ? "掃描器" : "命中 " + total + " 處", 540, 560);
+  x.fillStyle = "#3D3835"; x.font = "400 46px 'Noto Sans TC',sans-serif";
+  x.fillText(risk ? "我的文案：" + risk.label : "醫療宣稱・誇大保證", 540, 680);
+  x.fillText(risk ? "改完再發，比較安心" : "化粧品宣稱・價格風險", 540, 760);
+  x.fillStyle = "#E88A2C"; x.beginPath(); x.arc(540, 850, 14, 0, Math.PI*2); x.fill();
+  x.fillStyle = "#007B7F"; x.font = "700 42px 'Noto Sans TC',sans-serif";
+  x.fillText("你也掃掃看你的文案", 540, 940);
+  x.fillStyle = "#6f675f"; x.font = "400 34px 'Noto Sans TC',sans-serif";
+  x.fillText("hourlight-skills.github.io/beauty-ai-skills/tools", 540, 1005);
+}
+
+function runScan(){
+  const text = $("copyIn").value;
+  const spans = scan(text);
+  const risk = riskOf(spans);
+  last = {text, spans, risk};
+  render(text, spans, risk);
+  drawCard(text.trim() === "" ? null : risk, text.trim() === "" ? null : spans.length);
+  return last;
+}
+
+function toast(msg){
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2200);
+}
+async function copyText(text, okMsg){
+  if(!text){ toast("還沒有可以複製的內容，先掃描一次"); return; }
+  try{ await navigator.clipboard.writeText(text); toast(okMsg); }
+  catch(e){
+    const ta = document.createElement("textarea");
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); toast(okMsg); }
+    catch(_){ toast("複製失敗，請長按文字自己複製"); }
+    ta.remove();
+  }
+}
+
+$("copyIn").addEventListener("input", () => { $("charCount").textContent = $("copyIn").value.length; });
+$("scanBtn").addEventListener("click", () => {
+  const r = runScan();
+  toast(r.text.trim() === "" ? "先貼上文案，或載入虛構範例" : "掃描完成：" + r.risk.label);
+});
+$("sampleBtn").addEventListener("click", () => {
+  $("copyIn").value = SAMPLE;
+  $("charCount").textContent = SAMPLE.length;
+  runScan();
+  toast("已載入虛構範例，這是故意寫錯的示範");
+});
+$("clearBtn").addEventListener("click", () => {
+  $("copyIn").value = "";
+  $("charCount").textContent = "0";
+  runScan();
+});
+$("copyResultBtn").addEventListener("click", () => {
+  if(!last || last.text.trim() === ""){ toast("先掃描一次"); return; }
+  const lines = ["【美業廣告紅線掃描結果】", "風險等級：" + last.risk.label,
+    "命中 " + last.spans.length + " 處（高風險 " + last.risk.high + "、中風險 " + last.risk.mid + "）", ""];
+  const grouped = new Map();
+  last.spans.forEach(s => {
+    const key = s.shown + "|" + s.c;
+    if(grouped.has(key)) grouped.get(key).n++;
+    else grouped.set(key, Object.assign({n:1}, s));
+  });
+  grouped.forEach(g => {
+    lines.push("►「" + g.shown + "」" + (g.n > 1 ? " × " + g.n : "")
+      + "（" + CAT_LABEL[g.c] + "・" + (g.lv === "high" ? "高風險" : "中風險") + "）");
+    lines.push("  為什麼危險：" + g.why);
+    lines.push("  建議改法：" + g.fix);
+  });
+  lines.push("", "改寫草稿：", $("rewriteOut").value, "",
+    "提醒：這是自我檢查，不是法律意見。拿不準的句子，請問縣市衛生局或律師。");
+  copyText(lines.join("\n"), "掃描結果已複製");
+});
+$("copyRewriteBtn").addEventListener("click", () => copyText($("rewriteOut").value, "改寫草稿已複製，記得再順一遍語氣"));
+$("copyShareBtn").addEventListener("click", () => {
+  const head = last && last.text.trim() !== ""
+    ? "我剛掃完自己的廣告文案，命中 " + last.spans.length + " 處紅線詞（" + last.risk.label + "）。\n"
+    : "廣告文案發出前，先掃一遍紅線詞。\n";
+  copyText(head + "你也掃掃看（免費、本機掃描）："
+    + "https://hourlight-skills.github.io/beauty-ai-skills/tools/ad-redline-scanner.html",
+    "分享文字已複製");
+});
+$("dlBtn").addEventListener("click", () => {
+  const a = document.createElement("a");
+  a.download = "ad-redline-scanner.png";
+  a.href = $("shareCard").toDataURL("image/png");
+  a.click(); toast("圖卡已下載");
+});
+$("shareBtn").addEventListener("click", async () => {
+  const url = "https://hourlight-skills.github.io/beauty-ai-skills/tools/ad-redline-scanner.html";
+  if(navigator.share){
+    try{ await navigator.share({title:"美業廣告紅線掃描器", text:"廣告文案發出前，先掃一遍紅線詞", url}); }
+    catch(e){ /* user cancelled */ }
+  } else copyText(url, "工具連結已複製");
+});
+
+drawCard(null, null);
+</script>
+</body>
+</html>

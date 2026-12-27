@@ -1,6 +1,6 @@
 # 美業 AI 技能包｜beauty-ai-skills
 
-## ▶ 不用裝，手機點開就能用（23 個免費小工具）
+## ▶ 不用裝，手機點開就能用（24 個免費小工具）
 
 **全部小工具：https://hourlight-skills.github.io/beauty-ai-skills/tools/**
 
@@ -8,11 +8,12 @@
 
 - [爽約損失計算機＋訂金政策產生器](https://hourlight-skills.github.io/beauty-ai-skills/tools/no-show-loss.html) — 算一年被放鳥少賺多少，順手產生訂金政策文案
 - [一鍵指令產生器](https://hourlight-skills.github.io/beauty-ai-skills/tools/one-click.html) — 完全不懂 AI 也能用，選卡、填幾格、複製貼上就好
+- [美業廣告紅線掃描器](https://hourlight-skills.github.io/beauty-ai-skills/tools/ad-redline-scanner.html) — 貼上文案掃醫療功效、誇大保證與價格風險字眼，附改寫草稿
 - [廣告字眼檢查器](https://hourlight-skills.github.io/beauty-ai-skills/tools/ad-wording-check.html) — 貼文發出前，先看哪些字眼要再確認
 - [打平線計算機](https://hourlight-skills.github.io/beauty-ai-skills/tools/breakeven.html) — 每個月至少要幾位客人，店才打得平
 
 給**美容、芳療、美髮、美甲、美睫、紋繡**工作室用的 AI 技能與小工具，繁體中文、照台灣的法規與平台寫。
-19 個技能裝進 Claude / Codex / Muse 之後，跟它說「幫我寫這週的 IG」「這則客人訊息怎麼回」「幫我算打平線」，它就照寫好的步驟、格式和紅線做事，不用每次從頭教。
+38 個技能裝進 Claude / Codex / Muse 之後，跟它說「幫我寫這週的 IG」「這則客人訊息怎麼回」「幫我算打平線」，它就照寫好的步驟、格式和紅線做事，不用每次從頭教。
 
 ## 用 Muse 的人，一句話安裝
 
