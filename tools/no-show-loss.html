@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>爽約損失計算機＋訂金政策產生器｜美業小店免費工具</title>
+<meta name="description" content="算出客人未到場一年讓你少賺多少，順手產生可直接複製的訂金與改期政策。全部在你的瀏覽器計算，不上傳任何資料。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="客人放鳥一年，你少賺多少？">
+<meta property="og:description" content="爽約損失計算機＋訂金政策產生器。免費、本機計算、不上傳資料。">
+<meta property="og:url" content="https://hourlight-skills.github.io/beauty-ai-skills/tools/no-show-loss.html">
+<meta property="og:locale" content="zh_TW">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root{--bg:#F0EEE9;--rose:#6B3946;--teal:#007B7F;--orange:#E88A2C;--ink:#3D3835;--pink:#FFCCCC;--card:#fff;--line:#e3ddd4}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;font-size:18px;line-height:1.6}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px 64px}
+header{padding:28px 4px 8px}
+.eyebrow{color:var(--teal);font-weight:700;letter-spacing:.08em;font-size:15px}
+h1{color:var(--rose);font-size:clamp(32px,8vw,48px);line-height:1.2;margin:8px 0}
+.sub{font-size:19px;margin:0 0 6px}
+.note{font-size:15px;color:#6f675f}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;margin:18px 0;box-shadow:0 6px 24px rgba(107,57,70,.06)}
+h2{color:var(--rose);font-size:26px;margin:0 0 14px}
+label{display:block;font-weight:700;margin:18px 0 6px}
+.hint{font-weight:400;font-size:15px;color:#6f675f}
+.row{display:flex;gap:12px;align-items:center}
+input[type=range]{flex:1;accent-color:var(--teal);height:36px}
+input[type=number],input[type=text],select,textarea{width:100%;font:inherit;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+.row input[type=number]{width:110px;flex:none;text-align:right}
+.unit{flex:none;color:#6f675f;font-size:16px}
+.big{text-align:center;padding:10px 0 2px}
+.big .cap{font-size:17px;color:#6f675f}
+.big .num{font-size:clamp(44px,12vw,72px);font-weight:900;color:var(--rose);line-height:1.15;word-break:break-all}
+.big .num small{font-size:.45em;font-weight:700}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.stat{background:var(--bg);border-radius:14px;padding:14px;text-align:center}
+.stat b{display:block;font-size:26px;color:var(--teal)}
+.stat span{font-size:15px;color:#6f675f}
+.verdict{margin-top:16px;background:#fdf3f3;border-left:6px solid var(--orange);border-radius:10px;padding:14px 16px;font-size:18px}
+button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:14px 22px;cursor:pointer;min-height:52px}
+.btn-main{background:var(--teal);color:#fff;width:100%;font-size:20px;margin-top:18px}
+.btn-ghost{background:#fff;color:var(--rose);border:1.5px solid var(--rose)}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.btn-row button{flex:1;min-width:150px}
+canvas{width:100%;height:auto;border-radius:16px;border:1px solid var(--line);display:block}
+textarea{min-height:220px;resize:vertical}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{background:var(--bg);color:var(--ink);border:1.5px solid var(--line);flex:1;min-width:100px}
+.seg button[aria-pressed=true]{background:var(--rose);color:#fff;border-color:var(--rose)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(80px);background:var(--rose);color:#fff;padding:12px 22px;border-radius:999px;font-weight:700;transition:transform .25s;z-index:9;max-width:92vw;text-align:center}
+.toast.show{transform:translateX(-50%) translateY(0)}
+footer{font-size:15px;color:#6f675f;padding:8px 4px}
+footer a{color:var(--teal)}
+@media(max-width:480px){.grid{grid-template-columns:1fr 1fr}.row input[type=number]{width:92px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="eyebrow">美業小店免費工具</div>
+  <h1>客人放鳥一年<br>你少賺多少？</h1>
+  <p class="sub">爽約損失計算機＋訂金政策產生器</p>
+  <p class="note">全部在你的手機或電腦裡計算，不上傳、不登入、不收集客人資料。下面的數字是虛構範例，改成你自己的就好。</p>
+</header>
+
+<section class="card" aria-label="損失計算">
+  <h2>① 先算損失</h2>
+
+  <label for="bookings">每月預約幾位客人？</label>
+  <div class="row">
+    <input type="range" id="bookingsR" min="10" max="600" step="5" value="120">
+    <input type="number" id="bookings" min="0" max="10000" value="120"><span class="unit">位</span>
+  </div>
+
+  <label for="rate">其中幾成沒來、也沒提前改期？<span class="hint">（未到場率）</span></label>
+  <div class="row">
+    <input type="range" id="rateR" min="0" max="40" step="0.5" value="8">
+    <input type="number" id="rate" min="0" max="100" step="0.5" value="8"><span class="unit">%</span>
+  </div>
+
+  <label for="ticket">平均一位客人消費多少？</label>
+  <div class="row">
+    <input type="range" id="ticketR" min="300" max="8000" step="50" value="1800">
+    <input type="number" id="ticket" min="0" max="100000" step="50" value="1800"><span class="unit">元</span>
+  </div>
+
+  <label for="hours">每位客人預留幾小時？<span class="hint">（含清潔與準備）</span></label>
+  <div class="row">
+    <input type="range" id="hoursR" min="0.5" max="6" step="0.5" value="2">
+    <input type="number" id="hours" min="0" max="24" step="0.5" value="2"><span class="unit">小時</span>
+  </div>
+
+  <div class="big" aria-live="polite">
+    <div class="cap">一年少賺大約</div>
+    <div class="num"><small>NT$</small> <span id="yearLoss">0</span></div>
+  </div>
+
+  <div class="grid">
+    <div class="stat"><b id="monthMiss">0 位</b><span>每月未到場</span></div>
+    <div class="stat"><b id="monthLoss">NT$ 0</b><span>每月少賺</span></div>
+    <div class="stat"><b id="yearHours">0 小時</b><span>一年空等時間</span></div>
+    <div class="stat"><b id="yearDays">0 天</b><span>換算工作天（8 小時）</span></div>
+  </div>
+
+  <div class="verdict" id="verdict"></div>
+</section>
+
+<section class="card" aria-label="分享圖卡">
+  <h2>② 做一張圖，傳給同行看</h2>
+  <canvas id="shareCard" width="1080" height="1080" aria-label="分享圖卡預覽"></canvas>
+  <div class="btn-row">
+    <button class="btn-ghost" id="dlBtn" type="button">下載圖卡</button>
+    <button class="btn-ghost" id="copyTextBtn" type="button">複製分享文字</button>
+    <button class="btn-ghost" id="shareBtn" type="button">分享這個工具</button>
+  </div>
+</section>
+
+<section class="card" aria-label="訂金政策產生器">
+  <h2>③ 產生訂金政策，直接複製貼上</h2>
+
+  <label for="shop">店名或你的名字</label>
+  <input type="text" id="shop" value="小花美甲工作室" maxlength="40">
+
+  <label for="depositType">訂金怎麼收？</label>
+  <select id="depositType">
+    <option value="fixed" selected>固定金額</option>
+    <option value="percent">服務金額的比例</option>
+    <option value="none">先不收訂金，只寫改期規則</option>
+  </select>
+
+  <div id="depositFixedWrap">
+    <label for="depositFixed">訂金金額（元）</label>
+    <input type="number" id="depositFixed" min="0" max="50000" step="50" value="500">
+  </div>
+  <div id="depositPercentWrap" hidden>
+    <label for="depositPercent">訂金比例（%）</label>
+    <input type="number" id="depositPercent" min="0" max="100" step="5" value="30">
+  </div>
+
+  <label for="cancelHours">提前幾小時改期，訂金可保留？</label>
+  <select id="cancelHours">
+    <option value="24">24 小時</option>
+    <option value="48" selected>48 小時</option>
+    <option value="72">72 小時</option>
+  </select>
+
+  <label>語氣</label>
+  <div class="seg" id="toneSeg" role="group" aria-label="語氣選擇">
+    <button type="button" data-tone="warm" aria-pressed="true">溫暖版</button>
+    <button type="button" data-tone="firm" aria-pressed="false">堅定版</button>
+    <button type="button" data-tone="short" aria-pressed="false">超短版</button>
+  </div>
+
+  <label for="policyOut">產生結果（可以自己再改）</label>
+  <textarea id="policyOut" readonly></textarea>
+  <button class="btn-main" id="copyPolicyBtn" type="button">複製政策文字</button>
+  <p class="note">提醒：訂金、取消與退費規則牽涉消費者保護與定型化契約規定，各行業不同。這裡產生的是溝通草稿，不是法律意見；正式公告前，建議對照主管機關公告或請專業人士看過。</p>
+</section>
+
+<footer>
+  <p>免費開源小工具，由馥靈之鑰 Hour Light 整理分享。更多美業小工具：<a href="https://hourlight-skills.github.io/beauty-ai-skills/tools/">hourlight-skills.github.io/beauty-ai-skills/tools</a></p>
+  <p>計算方式：每月預約 × 未到場率 × 平均消費 × 12 個月。實際損失還包含臨時補不進客人的空檔與備料成本，通常比這個數字更高。</p>
+</footer>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const fmt = n => Math.round(n).toLocaleString("zh-TW");
+let tone = "warm";
+
+function num(id){ const v = parseFloat($(id).value); return isFinite(v) && v > 0 ? v : 0; }
+
+function calc(){
+  const bookings = num("bookings"), rate = Math.min(num("rate"),100)/100;
+  const ticket = num("ticket"), hours = num("hours");
+  const miss = bookings * rate;
+  const monthLoss = miss * ticket, yearLoss = monthLoss * 12;
+  const yearHours = miss * hours * 12;
+  $("yearLoss").textContent = fmt(yearLoss);
+  $("monthMiss").textContent = (Math.round(miss*10)/10).toLocaleString("zh-TW") + " 位";
+  $("monthLoss").textContent = "NT$ " + fmt(monthLoss);
+  $("yearHours").textContent = fmt(yearHours) + " 小時";
+  $("yearDays").textContent = (Math.round(yearHours/8*10)/10).toLocaleString("zh-TW") + " 天";
+
+  let v;
+  if(yearLoss === 0) v = "目前算出來是 0。把你的預約數和未到場率填進去，數字會自己說話。";
+  else if(rate < 0.03) v = "你的未到場率控制得不錯。維持預約前一天的提醒，就能守住大部分收入。";
+  else if(rate < 0.08) v = "這個數字，夠付好幾個月的水電了。先做兩件事：預約前一天提醒＋新客收訂金，通常就能砍掉一半。";
+  else if(rate < 0.15) v = "這已經不是運氣問題，是制度問題。建議所有預約收訂金，熱門時段先付先留，下面幫你把政策文字寫好了。";
+  else v = "一年空等 " + fmt(yearHours) + " 小時，等於白做 " + fmt(yearHours/8) + " 天。訂金制度請直接上路，並把候補名單建起來，空檔立刻補人。";
+  $("verdict").textContent = v;
+  drawCard(yearLoss, miss, yearHours);
+  return {bookings, rate, ticket, hours, miss, monthLoss, yearLoss, yearHours};
+}
+
+function drawCard(yearLoss, miss, yearHours){
+  const c = $("shareCard"), x = c.getContext("2d");
+  x.fillStyle = "#F0EEE9"; x.fillRect(0,0,1080,1080);
+  x.fillStyle = "#6B3946"; x.fillRect(0,0,1080,18);
+  x.textAlign = "center";
+  x.fillStyle = "#007B7F"; x.font = "700 44px 'Noto Sans TC',sans-serif";
+  x.fillText("美業小店免費工具", 540, 150);
+  x.fillStyle = "#3D3835"; x.font = "700 64px 'Noto Sans TC',sans-serif";
+  x.fillText("客人放鳥一年", 540, 270);
+  x.fillText("我少賺大約", 540, 360);
+  x.fillStyle = "#6B3946";
+  const txt = "NT$ " + fmt(yearLoss);
+  let size = 150; x.font = "900 " + size + "px 'Noto Sans TC',sans-serif";
+  while(x.measureText(txt).width > 960 && size > 60){ size -= 10; x.font = "900 " + size + "px 'Noto Sans TC',sans-serif"; }
+  x.fillText(txt, 540, 560);
+  x.fillStyle = "#3D3835"; x.font = "400 46px 'Noto Sans TC',sans-serif";
+  x.fillText("每月約 " + (Math.round(miss*10)/10) + " 位未到場", 540, 680);
+  x.fillText("一年空等 " + fmt(yearHours) + " 小時", 540, 760);
+  x.fillStyle = "#E88A2C"; x.beginPath(); x.arc(540, 850, 14, 0, Math.PI*2); x.fill();
+  x.fillStyle = "#007B7F"; x.font = "700 42px 'Noto Sans TC',sans-serif";
+  x.fillText("你也算算看你的", 540, 940);
+  x.fillStyle = "#6f675f"; x.font = "400 34px 'Noto Sans TC',sans-serif";
+  x.fillText("hourlight-skills.github.io/beauty-ai-skills/tools", 540, 1005);
+}
+
+function depositText(){
+  const t = $("depositType").value;
+  if(t === "fixed") return "訂金 NT$ " + fmt(num("depositFixed"));
+  if(t === "percent") return "服務金額 " + fmt(num("depositPercent")) + "% 的訂金";
+  return "";
+}
+
+function policy(){
+  const shop = $("shop").value.trim() || "本店";
+  const hrs = $("cancelHours").value;
+  const dep = depositText();
+  let out = "";
+  if(tone === "warm"){
+    out = "【" + shop + " 預約小約定】\n\n"
+      + "謝謝你把時間留給我們，我們也會把時間完整留給你。\n\n"
+      + (dep ? "► 預約完成後，請於 24 小時內匯款" + dep + "，收到後才算保留成功，服務當天全額折抵。\n" : "")
+      + "► 需要改期，請提前 " + hrs + " 小時告訴我們，訂金可以保留一次、換到新時間。\n"
+      + (dep ? "► 未提前告知就沒有到場，訂金將用於補償預留時段，恕不退還。\n" : "► 未提前告知就沒有到場，下次預約將需要先付訂金保留。\n")
+      + "► 遲到超過 15 分鐘，我們可能需要縮短或調整服務內容，謝謝你的體諒。\n\n"
+      + "有任何狀況，提前跟我們說一聲就好，我們都很好商量。";
+  } else if(tone === "firm"){
+    out = "【" + shop + " 預約與訂金規則】\n\n"
+      + (dep ? "1. 預約須於 24 小時內支付" + dep + "，未付款視同未完成預約，時段不保留。\n" : "1. 預約完成後，時段即為你保留，請準時到場。\n")
+      + "2. 改期請於 " + hrs + " 小時前提出，訂金保留一次；逾時提出，訂金不退還。\n"
+      + "3. 未到場且未事先告知，訂金不退還；再次預約須全額預付。\n"
+      + "4. 遲到 15 分鐘以上，本店得縮短服務或取消當次預約。\n\n"
+      + "完成預約即表示同意以上規則。";
+  } else {
+    out = shop + " 預約須知\n"
+      + (dep ? "► 先付" + dep + "才保留時段，當天折抵\n" : "")
+      + "► 改期請提前 " + hrs + " 小時\n"
+      + (dep ? "► 未告知未到場，訂金不退\n" : "► 未告知未到場，下次先付訂金\n")
+      + "► 遲到 15 分鐘以上，服務可能縮短\n"
+      + "謝謝配合，我們準時見。";
+  }
+  $("policyOut").value = out;
+}
+
+function toast(msg){
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2200);
+}
+async function copyText(text, okMsg){
+  try{ await navigator.clipboard.writeText(text); toast(okMsg); }
+  catch(e){
+    const ta = document.createElement("textarea");
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); toast(okMsg); }
+    catch(_){ toast("複製失敗，請長按文字自己複製"); }
+    ta.remove();
+  }
+}
+
+/* sliders <-> numbers */
+[["bookingsR","bookings"],["rateR","rate"],["ticketR","ticket"],["hoursR","hours"]].forEach(([r,n]) => {
+  $(r).addEventListener("input", () => { $(n).value = $(r).value; calc(); });
+  $(n).addEventListener("input", () => { $(r).value = $(n).value; calc(); });
+});
+["shop","depositFixed","depositPercent","cancelHours"].forEach(id => $(id).addEventListener("input", policy));
+$("depositType").addEventListener("change", () => {
+  $("depositFixedWrap").hidden = $("depositType").value !== "fixed";
+  $("depositPercentWrap").hidden = $("depositType").value !== "percent";
+  policy();
+});
+$("toneSeg").addEventListener("click", e => {
+  const b = e.target.closest("button[data-tone]"); if(!b) return;
+  tone = b.dataset.tone;
+  document.querySelectorAll("#toneSeg button").forEach(x => x.setAttribute("aria-pressed", x === b ? "true" : "false"));
+  policy();
+});
+$("copyPolicyBtn").addEventListener("click", () => copyText($("policyOut").value, "政策文字已複製，貼到 LINE 或 IG 就可以"));
+$("copyTextBtn").addEventListener("click", () => {
+  const r = calc();
+  copyText("我剛算完：客人放鳥一年，我少賺大約 NT$ " + fmt(r.yearLoss)
+    + "，空等 " + fmt(r.yearHours) + " 小時。\n你也算算看（免費、本機計算）："
+    + "https://hourlight-skills.github.io/beauty-ai-skills/tools/no-show-loss.html",
+    "分享文字已複製");
+});
+$("dlBtn").addEventListener("click", () => {
+  const a = document.createElement("a");
+  a.download = "no-show-loss.png";
+  a.href = $("shareCard").toDataURL("image/png");
+  a.click(); toast("圖卡已下載");
+});
+$("shareBtn").addEventListener("click", async () => {
+  const url = "https://hourlight-skills.github.io/beauty-ai-skills/tools/no-show-loss.html";
+  if(navigator.share){
+    try{ await navigator.share({title:"爽約損失計算機", text:"客人放鳥一年，你少賺多少？免費算給你看", url}); }
+    catch(e){ /* user cancelled */ }
+  } else copyText(url, "工具連結已複製");
+});
+
+calc(); policy();
+</script>
+</body>
+</html>

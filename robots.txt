@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://hourlight-skills.github.io/beauty-ai-skills/sitemap.xml
